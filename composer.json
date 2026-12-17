@@ -10,12 +10,13 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "ext-intl": "*",
         "laravel/framework": "^13.17",
         "laravel/mcp": "^0.9.5",
+        "laravel/passport": "^13.14",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^3.0",
-        "livewire/livewire": "^4.4",
-        "ext-intl": "*"
+        "livewire/livewire": "^4.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -46,6 +47,7 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
             "@php artisan migrate --force",
+            "@php -r \"if (! file_exists('storage/oauth-private.key')) { passthru(PHP_BINARY.' artisan passport:keys', $code); exit($code); }\"",
             "npm install --ignore-scripts",
             "npm run build"
         ],

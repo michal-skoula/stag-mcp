@@ -11,7 +11,7 @@ use Symfony\Component\Process\Process;
  * Opens the MCP Inspector on /mcp/stag with a bearer token already attached.
  *
  * The `mcp:inspector` command from laravel/mcp opens the same UI but sends no
- * credentials, and the route sits behind auth:sanctum, so every call made there
+ * credentials, and the route requires a bearer token, so every call made there
  * dies on "No authenticated user" until a token is pasted into the inspector's
  * Authentication panel by hand. Handing the token over on the inspector's own
  * `--header` flag keeps the route as strict as it is in production, and the

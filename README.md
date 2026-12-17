@@ -5,7 +5,8 @@ An MCP server exposing [IS-STAG](https://is-stag.zcu.cz) to AI clients, built on
 
 STAG authorization happens once in the browser and the resulting ticket is stored
 against your account, so clients never handle it. Clients authenticate to this app
-with a Sanctum bearer token instead.
+either through OAuth (Claude.ai, ChatGPT and other remote MCP clients) or with a
+personal bearer token (Claude Code, scripts).
 
 ## Setup
 
@@ -23,6 +24,35 @@ Then, in the browser:
 2. On the dashboard, click **Authorize** under *Authorize IS-STAG*. Tick
    **Keep token valid for longer** unless you enjoy re-authorizing, because a
    standard STAG ticket dies after 30 minutes while a long one lasts 90 days.
+
+## Connecting over OAuth
+
+Clients that support remote MCP servers with OAuth need only the URL:
+
+```
+https://your-host/mcp/stag
+```
+
+The client finds everything else by itself. Its first unauthenticated request gets
+a 401 whose `WWW-Authenticate` header points at
+`/.well-known/oauth-protected-resource/mcp/stag`. That document names this app as
+the authorization server. The client registers itself at `/oauth/register`, sends
+you to a consent screen at `/oauth/authorize` (after you log in or register), and
+swaps the code for tokens at `/oauth/token`. Access tokens last a day and the
+client renews them with a refresh token that lasts 90 days.
+
+Connected clients are listed under *Connected apps* on the dashboard, where
+*Disconnect* revokes a client's tokens.
+
+The OAuth server is [Laravel Passport](https://laravel.com/docs/passport), wired up
+by laravel/mcp's `Mcp::oauthRoutes()`. Two things it needs:
+
+- **Signing keys.** `composer setup` creates them in `storage/oauth-*.key`. On a
+  server, run `php artisan passport:keys` once, or set `PASSPORT_PRIVATE_KEY` and
+  `PASSPORT_PUBLIC_KEY`. Without keys the MCP route answers every request that has
+  no valid personal token with a 500 instead of a 401.
+- **A correct `APP_URL`.** The discovery documents are built from it, so a client
+  that sees `http://localhost` there will try to authorize against itself.
 
 ## Connecting Claude Code
 
@@ -55,10 +85,15 @@ that from the CLI.
 
 Two credentials are involved and they are easy to confuse:
 
-|                       | What it is                      | Where it lives                |
-|-----------------------|---------------------------------|-------------------------------|
-| MCP client → this app | Sanctum bearer token            | `personal_access_tokens`      |
-| this app → STAG       | STAG ticket, sent as `WSCOOKIE` | `users.stag_token`, encrypted |
+|                       | What it is                       | Where it lives                |
+|-----------------------|----------------------------------|-------------------------------|
+| MCP client → this app | Sanctum personal token, or       | `personal_access_tokens`      |
+|                       | Passport OAuth access token      | `oauth_access_tokens`         |
+| this app → STAG       | STAG ticket, sent as `WSCOOKIE`  | `users.stag_token`, encrypted |
+
+The MCP route runs `auth:sanctum,api`: Sanctum first, then Passport's guard.
+Whichever matches becomes the default guard for the request, so tools resolve the
+caller with a plain `#[CurrentUser]` and never name a guard.
 
 STAG never reports when a ticket expires, so `users.stag_token_valid_until` is our
 own estimate from the login flow, and a tool checks it before spending a request.

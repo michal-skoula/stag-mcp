@@ -22,6 +22,9 @@ class RegisteredUserController extends Controller
 
     /**
      * Register a new user and sign them in.
+     *
+     * Someone who arrived from an MCP client's OAuth flow has no account yet, so
+     * the intended URL sends them back to its consent screen.
      */
     public function store(RegisterRequest $request): RedirectResponse
     {
@@ -33,6 +36,6 @@ class RegisteredUserController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->intended(route('dashboard'));
     }
 }

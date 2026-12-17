@@ -25,10 +25,13 @@ it('rejects a request that carries no bearer token', function () {
         ->assertUnauthorized();
 });
 
-it('advertises bearer authentication when it rejects a request', function () {
+it('points a rejected client at the OAuth discovery document', function () {
     $this->postJson(route('mcp.stag'), initializeRequest())
         ->assertUnauthorized()
-        ->assertHeader('WWW-Authenticate', 'Bearer realm="mcp", error="invalid_token"');
+        ->assertHeader(
+            'WWW-Authenticate',
+            'Bearer realm="mcp", resource_metadata="'.url('/.well-known/oauth-protected-resource/mcp/stag').'"',
+        );
 });
 
 it('rejects a token that does not exist', function () {

@@ -36,10 +36,13 @@ class ListBuildingsTool extends Tool
      */
     public function schema(JsonSchema $schema): array
     {
-        // schema() is invoked as a plain closure (see JsonSchemaTypeFactory::object()),
-        // not through the container, so it cannot take a #[CurrentUser] parameter like
-        // handle() does. The 'sanctum' guard mirrors what CurrentUser('sanctum') resolves.
-        $city = auth('sanctum')->user()?->preferences?->city;
+        /*
+         * schema() is invoked as a plain closure (see JsonSchemaTypeFactory::object()),
+         * not through the container, so it cannot take a #[CurrentUser] parameter like
+         * handle() does. The default guard is the one the MCP route's auth middleware
+         * matched (Sanctum or Passport), which is also what #[CurrentUser] resolves.
+         */
+        $city = auth()->user()?->preferences?->city;
 
         $cityDescription = 'Filter by city. Known values: '.implode(', ', City::values())
             .'. Any other city is matched as given, in case STAG adds one.';
@@ -92,7 +95,7 @@ class ListBuildingsTool extends Tool
     /**
      * Handle the tool request.
      */
-    public function handle(Request $request, #[CurrentUser('sanctum')] ?User $user = null): ResponseFactory|Response
+    public function handle(Request $request, #[CurrentUser] ?User $user = null): ResponseFactory|Response
     {
         if ($user === null) {
             return Response::error('No authenticated user. The MCP client must send a bearer token.');

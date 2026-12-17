@@ -79,7 +79,7 @@ class GetAcademicCalendarTool extends Tool
     /**
      * Handle the tool request.
      */
-    public function handle(Request $request, #[CurrentUser('sanctum')] ?User $user = null): ResponseFactory|Response
+    public function handle(Request $request, #[CurrentUser] ?User $user = null): ResponseFactory|Response
     {
         if ($user === null) {
             return Response::error('No authenticated user. The MCP client must send a bearer token.');

@@ -78,3 +78,16 @@ it('redirects an already authenticated user away from the registration form', fu
         ->get(route('register'))
         ->assertRedirect(route('dashboard'));
 });
+
+it('returns a new user to the OAuth consent screen they were sent from', function () {
+    $consentUrl = url('/oauth/authorize?client_id=abc&response_type=code');
+
+    $this->withSession(['url.intended' => $consentUrl])
+        ->post(route('register'), [
+            'name' => 'Jana Nováková',
+            'email' => 'jana@example.com',
+            'password' => 'correct-horse-battery',
+            'password_confirmation' => 'correct-horse-battery',
+        ])
+        ->assertRedirect($consentUrl);
+});
