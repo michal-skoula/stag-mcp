@@ -74,7 +74,7 @@ class ReportIssueTool extends Tool
         Request $request,
         IssueReportDestination $destination,
         ReportSanitizer $sanitizer,
-        #[CurrentUser('sanctum')] ?User $user = null,
+        #[CurrentUser] ?User $user = null,
     ): ResponseFactory|Response {
         if ($user === null) {
             return Response::error('No authenticated user. The MCP client must send a bearer token.');

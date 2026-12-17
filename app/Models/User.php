@@ -7,11 +7,21 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\Passport;
+use Laravel\Passport\Token;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * Sanctum's HasApiTokens serves the personal MCP tokens. Passport's trait of the
+ * same name cannot sit beside it (both declare $accessToken, with different
+ * types), and the Passport guard only needs withAccessToken(), which Sanctum's
+ * untyped version already accepts. OAuth tokens are reached through
+ * oauthAccessTokens() instead of Passport's tokens().
+ */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable // implements MustVerifyEmail
@@ -72,5 +82,16 @@ class User extends Authenticatable // implements MustVerifyEmail
     public function onboardingSuggestion(): HasOne
     {
         return $this->hasOne(OnboardingSuggestion::class);
+    }
+
+    /**
+     * Access tokens issued to OAuth clients (Claude.ai, ChatGPT and so on) on this
+     * user's behalf. Personal tokens from the dashboard live in tokens().
+     *
+     * @return HasMany<Token, $this>
+     */
+    public function oauthAccessTokens(): HasMany
+    {
+        return $this->hasMany(Passport::tokenModel(), 'user_id');
     }
 }

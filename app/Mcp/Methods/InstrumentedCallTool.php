@@ -40,7 +40,7 @@ class InstrumentedCallTool extends CallTool
         } finally {
             event(new McpToolCalled(
                 $tool,
-                auth('sanctum')->id(),
+                auth()->id(),
                 round((hrtime(true) - $started) / 1e6, 1),
                 $failed,
             ));

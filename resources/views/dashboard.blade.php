@@ -8,6 +8,8 @@
 
         <livewire:stag-authorization/>
 
+        <livewire:oauth-connections/>
+
         <livewire:mcp-token/>
 
         <form method="POST" action="{{ route('logout') }}">
