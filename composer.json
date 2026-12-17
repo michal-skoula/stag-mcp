@@ -12,7 +12,7 @@
         "php": "^8.3",
         "ext-intl": "*",
         "laravel/framework": "^13.17",
-        "laravel/mcp": "^0.9.5",
+        "laravel/mcp": "^1.4",
         "laravel/passport": "^13.14",
         "laravel/sanctum": "^4.3",
         "laravel/tinker": "^3.0",

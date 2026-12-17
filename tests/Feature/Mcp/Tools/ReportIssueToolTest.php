@@ -119,7 +119,7 @@ it('is advertised only when a destination is configured', function (?string $dri
     $token = User::factory()->create()->createToken('mcp')->plainTextToken;
 
     $names = collect(
-        test()->withToken($token)->postJson(route('mcp.stag'), ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])
+        postStatelessMcp($token, 'tools/list')
             ->assertOk()->json('result.tools')
     )->pluck('name');
 

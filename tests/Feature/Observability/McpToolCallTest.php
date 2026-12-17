@@ -11,12 +11,7 @@ use Illuminate\Testing\TestResponse;
 
 function callTool(User $user, string $name, array $arguments = []): TestResponse
 {
-    return test()->withToken($user->createToken('mcp')->plainTextToken)->postJson(route('mcp.stag'), [
-        'jsonrpc' => '2.0',
-        'id' => 1,
-        'method' => 'tools/call',
-        'params' => ['name' => $name, 'arguments' => $arguments],
-    ]);
+    return postStatelessMcp($user->createToken('mcp')->plainTextToken, 'tools/call', ['name' => $name, 'arguments' => $arguments]);
 }
 
 it('fires an event with the tool name and the caller id, not the arguments', function () {
