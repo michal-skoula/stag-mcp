@@ -26,15 +26,6 @@ use App\Mcp\Tools\SearchTeachersTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
-use Laravel\Mcp\Server\Contracts\Method;
-use Laravel\Mcp\Server\Methods\CompletionComplete;
-use Laravel\Mcp\Server\Methods\GetPrompt;
-use Laravel\Mcp\Server\Methods\ListPrompts;
-use Laravel\Mcp\Server\Methods\ListResources;
-use Laravel\Mcp\Server\Methods\ListResourceTemplates;
-use Laravel\Mcp\Server\Methods\ListTools;
-use Laravel\Mcp\Server\Methods\Ping;
-use Laravel\Mcp\Server\Methods\ReadResource;
 
 #[Name('IS-STAG Server')]
 #[Instructions('Provides tools and resources for interacting with IS-STAG.')]
@@ -69,23 +60,16 @@ class StagMcpServer extends Server
         ReportIssueTool::class,
     ];
 
-    /**
+    /*
      * `tools/call` is swapped for a version that tags the log context with the
      * tool name and fires McpToolCalled, so no tool has to instrument itself.
-     *
-     * @var array<string, class-string<Method>>
+     * Registered on top of the library's own method table, so the handshake
+     * methods (initialize, server/discover) and anything added later stay.
      */
-    protected array $methods = [
-        'tools/list' => ListTools::class,
-        'tools/call' => InstrumentedCallTool::class,
-        'resources/list' => ListResources::class,
-        'resources/read' => ReadResource::class,
-        'resources/templates/list' => ListResourceTemplates::class,
-        'prompts/list' => ListPrompts::class,
-        'prompts/get' => GetPrompt::class,
-        'completion/complete' => CompletionComplete::class,
-        'ping' => Ping::class,
-    ];
+    protected function boot(): void
+    {
+        $this->addMethod('tools/call', InstrumentedCallTool::class);
+    }
 
     protected array $resources = [
         //

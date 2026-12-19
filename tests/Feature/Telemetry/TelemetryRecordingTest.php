@@ -9,12 +9,7 @@ use Illuminate\Support\Facades\Schema;
 
 function callTelemetryTool(User $user, string $name, array $arguments = []): void
 {
-    test()->withToken($user->createToken('mcp')->plainTextToken)->postJson(route('mcp.stag'), [
-        'jsonrpc' => '2.0',
-        'id' => 1,
-        'method' => 'tools/call',
-        'params' => ['name' => $name, 'arguments' => $arguments],
-    ])->assertOk();
+    postStatelessMcp($user->createToken('mcp')->plainTextToken, 'tools/call', ['name' => $name, 'arguments' => $arguments])->assertOk();
 }
 
 it('stores one row per tool call and per STAG call, with user ids only', function () {
