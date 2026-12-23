@@ -57,15 +57,14 @@ class ConfirmExamRegistrationTool extends Tool
             'subject' => $schema->string()
                 ->description('The subject you told the user, e.g. "KIV/DB1".')
                 ->required(),
+            /* Not every term has these: STAG leaves the room empty on many
+             * exams. A null from prepare is restated by leaving it out. */
             'date' => $schema->string()
-                ->description('The date you told the user, ISO Y-m-d.')
-                ->required(),
+                ->description('The date you told the user, ISO Y-m-d. Leave out only if prepare returned null.'),
             'time_from' => $schema->string()
-                ->description('The start time you told the user, HH:MM.')
-                ->required(),
+                ->description('The start time you told the user, HH:MM. Leave out only if prepare returned null.'),
             'room' => $schema->string()
-                ->description('The room you told the user, e.g. "UU 108".')
-                ->required(),
+                ->description('The room you told the user, e.g. "UU 108". Leave out only if prepare returned null.'),
         ];
     }
 
@@ -92,15 +91,15 @@ class ConfirmExamRegistrationTool extends Tool
         $validated = $request->validate([
             'confirmation_token' => ['required', 'string'],
             'subject' => ['required', 'string'],
-            'date' => ['required', 'string'],
-            'time_from' => ['required', 'string'],
-            'room' => ['required', 'string'],
+            'date' => ['nullable', 'string'],
+            'time_from' => ['nullable', 'string'],
+            'room' => ['nullable', 'string'],
         ], [
             'confirmation_token' => 'confirmation_token is required, from prepare-exam-registration.',
             'subject' => 'subject is required: restate it exactly as prepare-exam-registration returned it.',
-            'date' => 'date is required: restate it exactly as prepare-exam-registration returned it.',
-            'time_from' => 'time_from is required: restate it exactly as prepare-exam-registration returned it.',
-            'room' => 'room is required: restate it exactly as prepare-exam-registration returned it.',
+            'date' => 'date must be text, exactly as prepare-exam-registration returned it.',
+            'time_from' => 'time_from must be text, exactly as prepare-exam-registration returned it.',
+            'room' => 'room must be text, exactly as prepare-exam-registration returned it.',
         ]);
 
         try {

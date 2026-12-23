@@ -227,3 +227,27 @@ it('works for a client signed in through OAuth, which is a different guard', fun
         ->assertOk()
         ->assertSee('"action":"register"');
 });
+
+it('confirms a term that has no room', function () {
+    $this->stag->search = [terminyRow(['budova' => null, 'mistnost' => null])];
+    $this->stag->student = [terminyStudentRow(['budova' => null, 'mistnost' => null])];
+    $token = prepareToken($this->user);
+    $this->stag->student = [terminyStudentRow(['budova' => null, 'mistnost' => null, 'zapsan' => true])];
+
+    $restated = CONFIRM_RESTATED;
+    unset($restated['room']);
+
+    confirmExam($this->user, $token, $restated)->assertOk();
+
+    expect(writesSent())->toBe(1);
+});
+
+it('still refuses a left-out room when the term has one', function () {
+    $token = prepareToken($this->user);
+    $restated = CONFIRM_RESTATED;
+    unset($restated['room']);
+
+    confirmExam($this->user, $token, $restated)->assertHasErrors(['does not match']);
+
+    expect(writesSent())->toBe(0);
+});
