@@ -48,9 +48,10 @@ return [
         /*
          * Exposes prepare-exam-registration and confirm-exam-registration,
          * which register and unregister students for exam terms in production
-         * STAG. Off unless switched on explicitly.
+         * STAG. Verified against live STAG in December 2026; set to false to
+         * make the server read-only for exams.
          */
-        'exam_registration' => (bool) env('STAG_EXAM_REGISTRATION', false),
+        'exam_registration' => (bool) env('STAG_EXAM_REGISTRATION', true),
     ],
 
 ];

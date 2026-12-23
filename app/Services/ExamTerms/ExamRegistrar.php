@@ -123,11 +123,13 @@ final readonly class ExamRegistrar
         try {
             /* stagUser must equal osCislo for a student caller, as on
              * getTerminyProStudenta. */
-            $message = trim($this->stag->getText($pending->action->endpoint(), [
+            $message = trim($this->stag->getText($pending->action->endpoint(), array_filter([
                 'osCislo' => $pending->osCislo,
                 'stagUser' => $pending->osCislo,
                 'termIdno' => $pending->termId,
-            ]));
+                /* Required by zapisStudentaDoFronty, which 500s without it. */
+                'platnostZapisuDo' => $pending->queueUntil === null ? null : CarbonImmutable::parse($pending->queueUntil)->format('j.n.Y'),
+            ], fn (mixed $value) => $value !== null)));
         } catch (StagException $e) {
             Log::warning('Exam registration change failed.', [...$context, 'error' => $e->getMessage()]);
 

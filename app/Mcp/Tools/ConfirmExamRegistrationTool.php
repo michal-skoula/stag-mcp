@@ -37,8 +37,8 @@ class ConfirmExamRegistrationTool extends Tool
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fterminy
 
     /**
-     * Exam registration writes to production STAG, so it stays hidden until
-     * the owner switches it on.
+     * Exam registration writes to production STAG, so an operator can switch it
+     * off and keep the server read-only.
      */
     public function shouldRegister(): bool
     {

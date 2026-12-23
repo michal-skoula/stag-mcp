@@ -39,8 +39,8 @@ class PrepareExamRegistrationTool extends Tool
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fterminy
 
     /**
-     * Exam registration writes to production STAG, so it stays hidden until
-     * the owner switches it on.
+     * Exam registration writes to production STAG, so an operator can switch it
+     * off and keep the server read-only.
      */
     public function shouldRegister(): bool
     {
@@ -73,6 +73,8 @@ class PrepareExamRegistrationTool extends Tool
         return [
             'action' => $schema->string()->description('The prepared action.'),
             'term' => $this->examTermSchema($schema),
+            'queue_until' => $schema->anyOf([$schema->string()])->nullable()
+                ->description('For join_queue: the ISO date the queue place lasts until. Tell the user.'),
             'warnings' => $schema->array()
                 ->description('Reasons STAG may refuse or the user may regret it. Tell the user every one before confirming.')
                 ->items($schema->string()),
@@ -128,6 +130,7 @@ class PrepareExamRegistrationTool extends Tool
         return Response::structured([
             'action' => $pending->action->value,
             'term' => $prepared['term']->toArray(CarbonImmutable::now(ExamTerm::TIMEZONE)),
+            'queue_until' => $pending->queueUntil,
             'warnings' => $prepared['warnings'],
             'confirmation' => [
                 'token' => $pending->token,

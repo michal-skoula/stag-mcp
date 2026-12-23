@@ -251,3 +251,12 @@ it('still refuses a left-out room when the term has one', function () {
 
     expect(writesSent())->toBe(0);
 });
+
+it('sends the date a queue place lasts until, which STAG requires', function () {
+    $token = prepareToken($this->user, 'join_queue');
+
+    confirmExam($this->user, $token)->assertOk();
+
+    Http::assertSent(fn (HttpRequest $request) => str_contains($request->url(), 'zapisStudentaDoFronty')
+        && $request['platnostZapisuDo'] === '11.1.2027');
+});

@@ -22,11 +22,18 @@ final readonly class PendingExamRegistration
         public ExamRegistrationAction $action,
         public int $termId,
         public array $facts,
+        public ?string $queueUntil = null,
     ) {}
 
     public static function for(int $userId, string $osCislo, ExamRegistrationAction $action, ExamTerm $term): self
     {
-        return new self(Str::random(40), $userId, $osCislo, $action, $term->id, $term->identifyingFacts());
+        /* STAG requires an end date for a queue place. The last day anyone
+         * could still register is the last day the place is any use. */
+        $queueUntil = $action === ExamRegistrationAction::JoinQueue
+            ? ($term->registerBy() ?? $term->date)?->toDateString()
+            : null;
+
+        return new self(Str::random(40), $userId, $osCislo, $action, $term->id, $term->identifyingFacts(), $queueUntil);
     }
 
     /**
@@ -41,6 +48,7 @@ final readonly class PendingExamRegistration
             action: ExamRegistrationAction::from($data['action']),
             termId: $data['term_id'],
             facts: $data['facts'],
+            queueUntil: $data['queue_until'] ?? null,
         );
     }
 
@@ -56,6 +64,7 @@ final readonly class PendingExamRegistration
             'action' => $this->action->value,
             'term_id' => $this->termId,
             'facts' => $this->facts,
+            'queue_until' => $this->queueUntil,
         ];
     }
 
