@@ -19,11 +19,17 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Throwable;
 
 #[Name('report-issue')]
-#[Title('Report Issue')]
+#[Title('Report issue')]
 #[Description('Reports a problem with this server to its operator: a tool that failed unexpectedly, wrong or missing STAG data, or behaviour that looks like a bug. Only call it when the user asks to report something or agrees to it. Describe what went wrong in your own words. Never put student numbers, names, grades, tickets or other personal data in any field; known identifiers are stripped, but free text cannot be checked fully.')]
+#[IsReadOnly(false)]
+#[IsDestructive(false)]
+#[IsOpenWorld(false)]
 class ReportIssueTool extends Tool
 {
     /**

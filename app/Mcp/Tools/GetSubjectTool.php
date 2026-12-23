@@ -16,12 +16,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-subject')]
 #[Title('Get subject')]
 #[Description('Full detail for one subject (předmět): credits, semesters, hours, how it is examined, who guarantees, lectures, runs exercises and examines it (with teacher_ids), the syllabus and requirements, and prerequisite or excluded subjects. Call it when the user asks about a specific subject: what it covers, how hard it is, who teaches it, what it needs. Needs department and code, e.g. from search-subjects or get-grades; year defaults to the current academic year.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetSubjectTool extends Tool
 {
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fpredmety

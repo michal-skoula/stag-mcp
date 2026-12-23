@@ -16,12 +16,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-program-info')]
-#[Title('Get Program Info')]
+#[Title('Get study programme')]
 #[Description('One study programme in detail: what it aims at, the graduate profile and typical jobs, admission requirements, length, credits, title, guarantor, and its specialisations (obory) with this year\'s study plans. Answers "what does this programme lead to", "how many credits is it", "what specialisations does it have". Get a programme_id from search-programy. Pass a plan\'s stpl_id to get-studijni-plan for its subjects. The prose is in Czech, as the faculty wrote it.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetProgramInfoTool extends Tool
 {
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fprogramy

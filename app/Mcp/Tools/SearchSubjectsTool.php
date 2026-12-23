@@ -16,12 +16,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('search-subjects')]
 #[Title('Search subjects')]
 #[Description('Finds subjects (předměty) in the STAG catalogue by name, department or code, all as case-insensitive substrings, and returns each one\'s department, code, name, semesters taught and languages. Call it to identify a subject the user names loosely ("the architecture course at KIV") before asking for detail. Every filter is optional; with none it pages through the whole catalogue. year defaults to the current academic year. Pass a result\'s department and code to get-subject for credits, teachers and syllabus. Paged with count and offset.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class SearchSubjectsTool extends Tool
 {
     use PaginatesResponses;

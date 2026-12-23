@@ -14,12 +14,18 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('mark-notifications-read')]
 #[Title('Mark notifications read')]
 #[Description('Marks STAG notifications (oznámení) as read, the same as opening them in the portal. Call it once the user has seen them, or asks to clear them. Needs notification_ids, the id of each notification as list-notifications returns it. Marking one that is already read is harmless.')]
+#[IsReadOnly(false)]
+#[IsDestructive]
 #[IsIdempotent]
+#[IsOpenWorld(false)]
 class MarkNotificationsReadTool extends Tool
 {
     use RequiresStagLogin;

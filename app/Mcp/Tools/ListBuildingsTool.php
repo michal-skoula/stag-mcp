@@ -19,12 +19,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Name('list-buildings The list is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy, but buildings rarely change.')]
-#[Title('List buildings The list is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy, but buildings rarely change.')]
+#[Name('list-buildings')]
+#[Title('List buildings')]
 #[Description('University buildings (budovy): abbreviation, campus, street address, coordinates and a directions link. Call it to turn a building code such as "UC" into an address, or to see what is on a campus. Every filter is optional, and city defaults to the user\'s saved city; unfiltered there are 80+ buildings, so narrow by city, campus or address where you can. The list is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy, but buildings rarely change.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListBuildingsTool extends Tool
 {
     use ReportsDataFreshness;

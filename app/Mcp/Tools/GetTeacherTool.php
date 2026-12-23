@@ -17,12 +17,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-teacher')]
 #[Title('Get teacher')]
 #[Description('Full detail for one teacher or staff member by teacher_id: name and titles, department, email and phones, office, web page, where to find consultation hours, and the study programmes they guarantee, and the subjects they teach this academic year (or another via year) with their role in each (guarantor, lecturer, instructor, seminar leader, examiner). Call it when the user wants to contact or find a specific person. Needs teacher_id, from search-teachers or from any tool that lists teachers. Student teachers (demonstrators, doctoral assistants) often have no office or phone on record, so email is the only contact STAG holds for them.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetTeacherTool extends Tool
 {
     use RequiresStagLogin;

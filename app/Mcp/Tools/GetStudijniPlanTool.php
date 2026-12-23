@@ -18,12 +18,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-studijni-plan')]
-#[Title('Get Studijni Plan')]
+#[Title('Get study plan')]
 #[Description('A study plan (studijní plán): its blocks of required, elective and optional subjects, the credit rule of each block, and the subjects in it with credits and the recommended year and semester. Defaults to the caller\'s own current plan; pass certificate_id (from list-certifikaty) for a certificate programme, or stpl_id for any plan. Shows the plan only, not the caller\'s progress: use get-studijni-pokrok for what is done and what is left.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetStudijniPlanTool extends Tool
 {
     use DescribesStudyPlans;

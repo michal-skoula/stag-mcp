@@ -15,12 +15,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-notifications')]
 #[Title('List notifications')]
 #[Description('The caller\'s STAG notifications (oznámení): subject line, message, when it was sent and read, and any attached link. Call it for "anything new from the school" or before marking notifications read. Takes no arguments for the unread ones; set include_read for the read ones too, or since to cut off older ones. Newest first.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListNotificationsTool extends Tool
 {
     use RequiresStagLogin;

@@ -20,11 +20,15 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('confirm-exam-registration')]
-#[Title('Confirm Exam Registration')]
+#[Title('Confirm exam registration')]
 #[Description('Step 2 of 2: makes the change prepared by prepare-exam-registration in the real IS/STAG. Call it only after the user explicitly agreed to the exact action, subject, date, time and room you told them. Pass those four back as prepare returned them in confirmation.restate. A mismatch, an expired or reused token, or a term that moved since prepare cancels the call without changing anything. Never retry on an error without preparing again.')]
+#[IsReadOnly(false)]
 #[IsDestructive]
+#[IsOpenWorld(false)]
 class ConfirmExamRegistrationTool extends Tool
 {
     use DescribesExamTerms;

@@ -19,12 +19,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-academic-calendar')]
 #[Title('Get academic calendar')]
 #[Description("The academic year's schedule (harmonogram): when each semester, teaching period and exam period starts and ends, teaching-free days, and which period STAG considers current. Call it for \"when does the exam period start\", \"when is the last teaching day\" or \"is it the winter semester yet\". year defaults to the current academic year. For the caller's own classes on given dates, use get-timetable. The harmonogram is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy of it, so say it may be out of date.")]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetAcademicCalendarTool extends Tool
 {
     use ReportsDataFreshness;

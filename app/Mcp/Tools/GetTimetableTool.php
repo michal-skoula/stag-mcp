@@ -23,12 +23,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-timetable')]
 #[Title('Get timetable')]
 #[Description("The caller's timetable (rozvrh) over a date range: every class, seminar, exam and zápočet with subject, time, room and teachers, and per day the odd/even week, the period and whether it is a teaching day. Call it for \"what do I have tomorrow\", \"where is my next lecture\" or \"am I free on Friday\". Takes no arguments for the next two weeks; date_from and date_to set another range, up to 400 days. STAG leaves out occurrences that do not happen (holidays, rector's days, cancellations) instead of marking them, so a day with no events means nothing is on, not that the lookup failed. The odd/even week and period annotations come from a cached academic calendar; if using_outdated_data is true, STAG could not be reached for a fresh copy of it (the timetable itself is always live), so say those annotations may be out of date.")]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetTimetableTool extends Tool
 {
     use PaginatesResponses;

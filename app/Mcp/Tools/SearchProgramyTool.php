@@ -19,12 +19,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('search-programy')]
-#[Title('Search Programy')]
+#[Title('Search study programmes')]
 #[Description('Search the university\'s study programmes (studijní programy), e.g. "what can I study at FAV", "is there an English-taught master in informatics", "which programmes have Ekonomie in the name". Filters by name, faculty, level, form and teaching language; with no filters it lists every currently valid programme. Returns short rows: use get-program-info with a programme_id for what the programme is about, what it leads to, its specialisations and their study plans.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class SearchProgramyTool extends Tool
 {
     use PaginatesResponses;

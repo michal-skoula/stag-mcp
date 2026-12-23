@@ -22,12 +22,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('prepare-exam-registration')]
-#[Title('Prepare Exam Registration')]
+#[Title('Prepare exam registration')]
 #[Description('Step 1 of 2 for registering for an exam term, unregistering from one, or joining or leaving its waiting queue. Changes nothing. Returns the term, any warnings, and a single-use confirmation_token valid for 5 minutes. Before calling confirm-exam-registration, tell the user the action, subject, date, time and room, plus every warning, and wait for an explicit yes. Get term_id from list-exam-dates.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class PrepareExamRegistrationTool extends Tool
 {
     use DescribesExamTerms;

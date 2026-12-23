@@ -17,12 +17,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-rooms')]
 #[Title('List rooms')]
 #[Description('University rooms (místnosti): lecture halls, classrooms, labs and offices, with type, capacity, floor, owning department, address and coordinates. Call it to find where a room is, how big it is, or which rooms a building or department has. Every filter is optional; building and room are exact codes, e.g. building "UC" and room "336" for UC336. Paged with count and offset.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListRoomsTool extends Tool
 {
     use PaginatesResponses;

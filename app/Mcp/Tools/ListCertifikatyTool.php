@@ -16,12 +16,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-certifikaty')]
-#[Title('List Certifikaty')]
+#[Title('List certificate programmes')]
 #[Description('Certificate programmes (certifikátové programy) a student can complete alongside their degree, such as Podnikání v IT or Technologie pro bezpilotní létání. There is no enrolment: students take the programme\'s subjects through předzápis, and most close with a final exam that is itself one of the subjects. The certificate comes as an attachment to the diploma. Pass a certificate_id to get-studijni-plan for its subjects, or to get-studijni-pokrok to see how much of it the caller has already passed.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListCertifikatyTool extends Tool
 {
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fprogramy
