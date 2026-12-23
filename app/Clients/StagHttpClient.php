@@ -80,6 +80,11 @@ final readonly class StagHttpClient implements StagClient
         )->body();
     }
 
+    public function cacheNamespace(): string
+    {
+        return '';
+    }
+
     /**
      * @param  array<string, mixed>  $data  Request's JSON body
      * @return array<array-key, mixed>

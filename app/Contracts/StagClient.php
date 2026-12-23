@@ -59,4 +59,10 @@ interface StagClient
      * @throws StagException
      */
     public function getXml(string $path, array $query = []): SimpleXMLElement;
+
+    /**
+     * Prefix for anything cached from this client's answers. Empty for real
+     * STAG; the demo client's made-up data must never reach real users.
+     */
+    public function cacheNamespace(): string;
 }
