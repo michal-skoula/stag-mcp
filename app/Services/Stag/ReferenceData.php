@@ -52,7 +52,7 @@ final readonly class ReferenceData
     public function buildings(): CachedStagData
     {
         return $this->cache->remember(
-            self::KEY_PREFIX.'buildings',
+            $this->stag->cacheNamespace().self::KEY_PREFIX.'buildings',
             self::BUILDINGS_TTL_SECONDS,
             // `items` is a wrapper key containing the buildings array.
             fn () => ($this->stag->get('mistnost/getBudovy')['items'] ?? []) ?: throw StagException::emptyResponse('building list'),
@@ -72,7 +72,7 @@ final readonly class ReferenceData
     public function schools(): CachedStagData
     {
         return $this->cache->remember(
-            self::KEY_PREFIX.'schools',
+            $this->stag->cacheNamespace().self::KEY_PREFIX.'schools',
             self::SCHOOLS_TTL_SECONDS,
             // `nasazeniAplikace` is a wrapper key containing the deployments array.
             fn () => ($this->stag->get('zakaznici/getSeznamProvozovanychWS')['nasazeniAplikace'] ?? []) ?: throw StagException::emptyResponse('school list'),
@@ -91,7 +91,7 @@ final readonly class ReferenceData
     public function gradingScales(): CachedStagData
     {
         return $this->cache->remember(
-            self::KEY_PREFIX.'grading_scales',
+            $this->stag->cacheNamespace().self::KEY_PREFIX.'grading_scales',
             self::GRADING_SCALES_TTL_SECONDS,
             fn () => $this->stag->get('znamky/typyHodnoceni') ?: throw StagException::emptyResponse('grading scale list'),
         );
@@ -111,7 +111,7 @@ final readonly class ReferenceData
     public function harmonogram(string $year): CachedStagData
     {
         return $this->cache->remember(
-            self::KEY_PREFIX."harmonogram:{$year}",
+            $this->stag->cacheNamespace().self::KEY_PREFIX."harmonogram:{$year}",
             self::CALENDAR_TTL_SECONDS,
             fn () => $this->stag->get('kalendar/getHarmonogramRoku', ['rok' => $year])['harmonogramItem'] ?? [],
             storeEmpty: false,
@@ -129,7 +129,7 @@ final readonly class ReferenceData
     public function calendar(string $year): CachedStagData
     {
         return $this->cache->remember(
-            self::KEY_PREFIX."calendar:{$year}",
+            $this->stag->cacheNamespace().self::KEY_PREFIX."calendar:{$year}",
             self::CALENDAR_TTL_SECONDS,
             fn () => $this->stag->get('kalendar/getKalendarRoku', ['rok' => $year])['kalendarItem'] ?? [],
             storeEmpty: false,

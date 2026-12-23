@@ -198,7 +198,7 @@ final readonly class TeacherDirectory
 
     private function toCacheKey(string $scope): string
     {
-        return self::TEACHER_CACHE_PREFIX.trim(mb_strtolower($scope === self::WHOLE_UNIVERSITY ? 'all' : $scope));
+        return $this->stag->cacheNamespace().self::TEACHER_CACHE_PREFIX.trim(mb_strtolower($scope === self::WHOLE_UNIVERSITY ? 'all' : $scope));
     }
 
     /**
@@ -218,7 +218,8 @@ final readonly class TeacherDirectory
     {
         $timestamp = $snapshot->retrievedAt->getTimestamp();
 
-        if ($snapshot->data === [] || ($this->scopeIndex()[$key] ?? null) === $timestamp) {
+        /* The index drives the scheduled refresh, which only refreshes real STAG data. */
+        if ($this->stag->cacheNamespace() !== '' || $snapshot->data === [] || ($this->scopeIndex()[$key] ?? null) === $timestamp) {
             return;
         }
 
