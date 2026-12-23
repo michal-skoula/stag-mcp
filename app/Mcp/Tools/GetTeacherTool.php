@@ -98,9 +98,9 @@ class GetTeacherTool extends Tool
             ]))])->nullable()->description('Study programmes this person guarantees (garant) this academic year. Empty for most people. Null when STAG refused the lookup, so unknown rather than none.'),
             'subjects_year' => $schema->anyOf([$schema->integer()])->nullable()->description('Starting year of the academic year the subjects list covers, e.g. 2026 for 2026/2027. Null when STAG listed no subjects and no year was requested, so the current year is not known from the response.'),
             'subjects' => $schema->anyOf([$schema->array()->items($schema->object([
-                'katedra' => $nullableString()->description('Department abbreviation of the subject, e.g. "KIV". Pass it to get-subject with zkratka.'),
-                'zkratka' => $nullableString()->description('Subject abbreviation, e.g. "PC".'),
-                'nazev' => $nullableString()->description('Subject name, in Czech.'),
+                'department' => $nullableString()->description('Department abbreviation of the subject, e.g. "KIV". Pass it to get-subject with code.'),
+                'code' => $nullableString()->description('Subject code, e.g. "PC".'),
+                'name' => $nullableString()->description('Subject name, in Czech.'),
                 'roles' => $schema->array()->items($schema->object([
                     'role' => $schema->string()->enum(['guarantor', 'lecturer', 'instructor', 'seminar_leader', 'examiner'])->description('guarantor (garant), lecturer (přednášející), instructor (cvičící, runs the exercises), seminar_leader (seminárník) or examiner (zkoušející).'),
                     'share' => $schema->anyOf([$schema->integer()])->nullable()->description('Percentage of that role\'s teaching this person carries, when several people share it. Null for examiner, which has none, or when STAG recorded none.'),
@@ -292,7 +292,9 @@ class GetTeacherTool extends Tool
 
         try {
             $rows = $stag->get('predmety/getPredmetyByUcitel', $query)['predmetUcitele'] ?? [];
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'get-teacher subjects');
+
             return ['subjects_year' => $year, 'subjects' => null];
         }
 
@@ -301,9 +303,9 @@ class GetTeacherTool extends Tool
         return [
             'subjects_year' => $year ?? (isset($rows[0]['rok']) ? (int) $rows[0]['rok'] : null),
             'subjects' => array_map(fn (array $row) => [
-                'katedra' => $this->nullIfBlank($row['katedra'] ?? null),
-                'zkratka' => $this->nullIfBlank($row['zkratka'] ?? null),
-                'nazev' => $this->nullIfBlank($row['nazev'] ?? null),
+                'department' => $this->nullIfBlank($row['katedra'] ?? null),
+                'code' => $this->nullIfBlank($row['zkratka'] ?? null),
+                'name' => $this->nullIfBlank($row['nazev'] ?? null),
                 'roles' => $this->subjectRoles($row),
             ], $rows),
         ];

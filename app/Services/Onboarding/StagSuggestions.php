@@ -5,6 +5,7 @@ namespace App\Services\Onboarding;
 use App\Contracts\StagClient;
 use App\Exceptions\StagException;
 use App\Mcp\Enums\StudyState;
+use App\Services\Observability\StagErrorReporter;
 use App\Services\Stag\StagProfile;
 
 /**
@@ -121,7 +122,9 @@ final readonly class StagSuggestions
 
         try {
             $plans = $this->stag->get('programy/getPlanyStudenta', ['osCislo' => $osCislo])['planInfo'] ?? [];
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'onboarding study start');
+
             return null;
         }
 

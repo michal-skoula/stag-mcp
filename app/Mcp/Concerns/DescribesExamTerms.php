@@ -22,10 +22,10 @@ trait DescribesExamTerms
         return $schema->object([
             'term_id' => $schema->integer()->description('STAG termIdno.'),
             'subject' => $schema->object([
-                'katedra' => $schema->string()->description('Department code.'),
-                'zkratka' => $schema->string()->description('Subject code.'),
-                'rok' => $schema->string()->description('Academic year, starting year.'),
-                'semestr' => $schema->string()->description('ZS, LS, or ZL for subjects running both semesters.'),
+                'department' => $nullableString()->description('Department abbreviation.'),
+                'code' => $nullableString()->description('Subject code.'),
+                'year' => $nullableString()->description('Academic year, as its starting year.'),
+                'semester' => $nullableString()->description('"winter", "summer", or "both" for subjects running both semesters.'),
             ]),
             'type' => $nullableString()->description('"exam", "credit" (zápočet) or "credit_before_exam", or null for a type STAG has not used before.'),
             'type_label' => $nullableString()->description('STAG\'s own Czech label, e.g. "Zkouška".'),
@@ -40,7 +40,7 @@ trait DescribesExamTerms
                 'room' => $nullableString()->description('Room number, e.g. "108".'),
             ]),
             'examiner' => $schema->object([
-                'teacher_id' => $nullableInt()->description('ucitIdno; get-ucitel-info has contact details.'),
+                'teacher_id' => $nullableInt()->description('ucitIdno; get-teacher has contact details.'),
                 'name' => $nullableString()->description('Name with titles.'),
             ]),
             'capacity' => $schema->object([

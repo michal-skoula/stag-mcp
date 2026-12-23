@@ -6,6 +6,7 @@ use App\Contracts\StagClient;
 use App\Exceptions\ExamRegistrationException;
 use App\Exceptions\StagException;
 use App\Mcp\Enums\ExamRegistrationAction;
+use App\Services\Observability\StagErrorReporter;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -154,7 +155,9 @@ final readonly class ExamRegistrar
     {
         try {
             return $this->terms->findForStudent($pending->termId, $pending->osCislo);
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'exam state after change');
+
             return null;
         }
     }

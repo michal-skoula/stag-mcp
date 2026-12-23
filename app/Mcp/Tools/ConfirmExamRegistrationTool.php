@@ -95,6 +95,12 @@ class ConfirmExamRegistrationTool extends Tool
             'date' => ['required', 'string'],
             'time_from' => ['required', 'string'],
             'room' => ['required', 'string'],
+        ], [
+            'confirmation_token' => 'confirmation_token is required, from prepare-exam-registration.',
+            'subject' => 'subject is required: restate it exactly as prepare-exam-registration returned it.',
+            'date' => 'date is required: restate it exactly as prepare-exam-registration returned it.',
+            'time_from' => 'time_from is required: restate it exactly as prepare-exam-registration returned it.',
+            'room' => 'room is required: restate it exactly as prepare-exam-registration returned it.',
         ]);
 
         try {

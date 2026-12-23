@@ -225,7 +225,7 @@ it('answers for a student teacher, who has no business card', function () {
         ->assertSee('"website":null')
         ->assertSee('"card_updated":null')
         ->assertSee('"guarantees":[]')
-        ->assertSee('"katedra":"KIV","zkratka":"PC","nazev":"Programování v jazyce C","roles":[{"role":"instructor","share":100}]');
+        ->assertSee('"department":"KIV","code":"PC","name":"Programování v jazyce C","roles":[{"role":"instructor","share":100}]');
 });
 
 it('falls back to the room on the teacher record when there is no business card', function () {
@@ -329,9 +329,9 @@ it('lists the subjects with one role entry per held flag and the share only wher
     getUcitel()
         ->assertOk()
         ->assertSee('"subjects_year":2026')
-        ->assertSee('"katedra":"KIV","zkratka":"OKS","nazev":"Odborná komunikace a styl","roles":[{"role":"guarantor","share":100},{"role":"instructor","share":60},{"role":"examiner","share":null}]')
+        ->assertSee('"department":"KIV","code":"OKS","name":"Odborná komunikace a styl","roles":[{"role":"guarantor","share":100},{"role":"instructor","share":60},{"role":"examiner","share":null}]')
         /* PC's lecturer and seminar shares read 100 in STAG, but the person holds neither role. */
-        ->assertSee('"zkratka":"PC","nazev":"Programování v jazyce C","roles":[{"role":"instructor","share":100}]');
+        ->assertSee('"code":"PC","name":"Programování v jazyce C","roles":[{"role":"instructor","share":100}]');
 });
 
 it('leaves rok off the subjects call by default and forwards an explicit year', function () {
@@ -389,7 +389,7 @@ it('keeps a subject whose every role flag is off, with no roles', function () {
 
     getUcitel()
         ->assertOk()
-        ->assertSee('"zkratka":"XYZ","nazev":"Nic","roles":[]');
+        ->assertSee('"code":"XYZ","name":"Nic","roles":[]');
 });
 
 it('reports a refused business card and a refused guarantor lookup', function () {

@@ -168,10 +168,15 @@ final readonly class ExamTerm
         return [
             'term_id' => $this->id,
             'subject' => [
-                'katedra' => $row['katedra'] ?? null,
-                'zkratka' => $row['predmet'] ?? null,
-                'rok' => $row['rok'] ?? null,
-                'semestr' => $row['semestr'] ?? null,
+                'department' => $row['katedra'] ?? null,
+                'code' => $row['predmet'] ?? null,
+                'year' => $row['rok'] ?? null,
+                'semester' => match ($row['semestr'] ?? null) {
+                    'ZS' => 'winter',
+                    'LS' => 'summer',
+                    'ZL' => 'both',
+                    default => $row['semestr'] ?? null,
+                },
             ],
             'type' => $typeLabel !== null ? ExamTermType::tryFrom($typeLabel)?->label() : null,
             'type_label' => $typeLabel,

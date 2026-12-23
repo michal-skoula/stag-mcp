@@ -60,7 +60,7 @@ class PrepareExamRegistrationTool extends Tool
                 ->enum(array_column(ExamRegistrationAction::cases(), 'value'))
                 ->description('"register", "unregister", "join_queue" (wait for a place on a full term) or "leave_queue".')
                 ->required(),
-            'os_cislo' => $schema->string()
+            'student_id' => $schema->string()
                 ->description('Personal number (osCislo), for accounts holding more than one study. Resolved automatically when omitted.'),
         ];
     }
@@ -99,10 +99,14 @@ class PrepareExamRegistrationTool extends Tool
         $validated = $request->validate([
             'term_id' => ['required', 'integer', 'min:1'],
             'action' => ['required', 'string', Rule::enum(ExamRegistrationAction::class)],
-            'os_cislo' => ['string', 'nullable'],
+            'student_id' => ['string', 'nullable'],
+        ], [
+            'term_id' => 'term_id is required and must be a term_id from list-exam-dates.',
+            'action' => 'action must be "register", "unregister", "join_queue" or "leave_queue".',
+            'student_id' => 'student_id must be a personal number as text, e.g. "A21B0123P".',
         ]);
 
-        $osCislo = $validated['os_cislo'] ?? $this->resolveOsCislo($stag);
+        $osCislo = $validated['student_id'] ?? $this->resolveOsCislo($stag);
 
         if ($osCislo === null) {
             return Response::error('This account has no student role, so it cannot register for exam terms.');

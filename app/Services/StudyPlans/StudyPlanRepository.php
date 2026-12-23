@@ -4,6 +4,7 @@ namespace App\Services\StudyPlans;
 
 use App\Contracts\StagClient;
 use App\Exceptions\StagException;
+use App\Services\Observability\StagErrorReporter;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -143,7 +144,9 @@ final readonly class StudyPlanRepository
     {
         try {
             $info = $this->stag->get('programy/getPlanInfo', ['stplIdno' => $planId]);
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'study plan info');
+
             return [];
         }
 
