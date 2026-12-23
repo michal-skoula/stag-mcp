@@ -33,8 +33,10 @@ use App\Mcp\Tools\UpdatePreferencesTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Version;
 
 #[Name('Stagsistent')]
+#[Version('1.0.0')]
 #[Instructions('Stagsistent reads IS/STAG, the study information system of the University of West Bohemia (ZČU), for the signed-in user: timetable, exam terms, grades, study plan, subjects, teachers, rooms and notifications. It is not an official university service. Subjects are written as department/code, e.g. KIV/PPA1. Times are Prague time. Personal tools already know who the user is, so never ask for a student number. Results often carry Czech text from STAG: answer in the language the user writes in.')]
 class StagMcpServer extends Server
 {
