@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Models\User;
 use App\Services\Stag\ReferenceData;
+use App\Services\Stag\StagClientFactory;
 use App\Services\Stag\StagSchools;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +22,7 @@ class SchoolController extends Controller
     public function index(#[CurrentUser] User $user): JsonResponse
     {
         try {
-            $schools = (new StagSchools(new ReferenceData(new StagHttpClient($user))))->list();
+            $schools = (new StagSchools(new ReferenceData(app(StagClientFactory::class)->for($user))))->list();
         } catch (StagException $e) {
             return response()->json(['message' => $e->getMessage()], 503);
         }

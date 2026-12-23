@@ -2,10 +2,10 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Models\User;
 use App\Services\Programmes\ProgrammeCatalogue;
+use App\Services\Stag\StagClientFactory;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -117,7 +117,7 @@ class GetProgramInfoTool extends Tool
         ]);
 
         try {
-            $programme = (new ProgrammeCatalogue(new StagHttpClient($user)))->programme((int) $validated['programme_id']);
+            $programme = (new ProgrammeCatalogue(app(StagClientFactory::class)->for($user)))->programme((int) $validated['programme_id']);
         } catch (StagException $e) {
             return Response::error($e->getMessage());
         }

@@ -2,10 +2,10 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\DescribesStudyPlans;
 use App\Models\User;
+use App\Services\Stag\StagClientFactory;
 use App\Services\StudyPlans\StudyPlan;
 use App\Services\StudyPlans\StudyPlanRepository;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -111,7 +111,7 @@ class GetStudijniPlanTool extends Tool
             'include_optional' => ['nullable', 'boolean'],
         ]);
 
-        $stag = new StagHttpClient($user);
+        $stag = app(StagClientFactory::class)->for($user);
         $plans = new StudyPlanRepository($stag);
 
         try {

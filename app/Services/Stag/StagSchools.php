@@ -26,9 +26,9 @@ use Collator;
  * Order is the supported school first, then the rest by Czech collation of
  * the short name. The list carries no size or popularity to rank on.
  *
- * Only the school behind {@see StagHttpClient::BASE_URL} is `supported`.
+ * Only the school behind {@see StagHttpClient::baseUrl()} is `supported`.
  * Every other row is a real, reachable STAG that this server does not talk
- * to yet, since the client has one hard-coded base URL.
+ * to yet, since one install talks to one school.
  */
 final readonly class StagSchools
 {
@@ -79,7 +79,7 @@ final readonly class StagSchools
             'short_name' => $row['nazevSkoly'],
             'name' => $row['celyNazevSkoly'] ?? $row['nazevSkoly'],
             'url' => $url,
-            'supported' => $url.'/services/rest2' === rtrim(StagHttpClient::BASE_URL, '/'),
+            'supported' => $url.'/services/rest2' === StagHttpClient::baseUrl(),
         ];
     }
 }

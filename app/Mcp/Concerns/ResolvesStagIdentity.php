@@ -4,6 +4,7 @@ namespace App\Mcp\Concerns;
 
 use App\Contracts\StagClient;
 use App\Exceptions\StagException;
+use App\Models\User;
 
 /**
  * Resolves who the caller is via `help/getStagUserListForActualUserV2`.
@@ -14,8 +15,9 @@ use App\Exceptions\StagException;
  * as it 403s on an account holding more than one role rather than picking one.
  *
  * One STAG account can hold several roles (student, teacher, ...), each its own
- * row with its own `osCislo`, so `resolveOsCislo()` picks the first row that
- * actually has one rather than assuming a single result.
+ * row with its own login (`userName`). The role the user chose in their
+ * preferences wins where it applies, otherwise the first row that has what the
+ * tool needs.
  */
 trait ResolvesStagIdentity
 {
@@ -35,16 +37,56 @@ trait ResolvesStagIdentity
     }
 
     /**
+     * The personal number of the study to read: the chosen role's if it is a
+     * study, else the first study on the account.
+     *
      * @throws StagException
      */
     protected function resolveOsCislo(StagClient $stag): ?string
     {
-        foreach ($this->resolveIdentity($stag)['stagUserInfo'] ?? [] as $identity) {
-            if (! empty($identity['osCislo'])) {
-                return $identity['osCislo'];
+        return $this->preferredRoleRow($stag, 'osCislo')['osCislo'] ?? null;
+    }
+
+    /**
+     * The teaching role to act as: the chosen role if it teaches, else the
+     * first teaching role on the account.
+     *
+     * @return array<string, mixed>|null
+     *
+     * @throws StagException
+     */
+    protected function resolveTeacherRole(StagClient $stag): ?array
+    {
+        return $this->preferredRoleRow($stag, 'ucitIdno');
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     *
+     * @throws StagException
+     */
+    private function preferredRoleRow(StagClient $stag, string $requiredKey): ?array
+    {
+        $rows = array_values(array_filter(
+            $this->resolveIdentity($stag)['stagUserInfo'] ?? [],
+            fn (array $row) => ! empty($row[$requiredKey]),
+        ));
+
+        $preferred = $this->preferredRole();
+
+        foreach ($rows as $row) {
+            if ($preferred !== null && ($row['userName'] ?? null) === $preferred) {
+                return $row;
             }
         }
 
-        return null;
+        return $rows[0] ?? null;
+    }
+
+    private function preferredRole(): ?string
+    {
+        $user = auth()->user();
+
+        return $user instanceof User ? $user->preferences?->stag_role : null;
     }
 }

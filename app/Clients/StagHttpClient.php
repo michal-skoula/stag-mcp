@@ -27,8 +27,22 @@ use SimpleXMLElement;
  */
 final readonly class StagHttpClient implements StagClient
 {
-    /** @var string Base URL for all STAG endpoints. */
-    public const string BASE_URL = 'https://stag-ws.zcu.cz/ws/services/rest2';
+    /**
+     * The REST2 root every call goes to, without a trailing slash.
+     */
+    public static function baseUrl(): string
+    {
+        return rtrim((string) config('services.stag.base_url'), '/');
+    }
+
+    /**
+     * The browser login page that hands a ticket back to us, derived from the
+     * REST root: `.../ws/services/rest2` logs in at `.../ws/login`.
+     */
+    public static function loginUrl(): string
+    {
+        return preg_replace('#/services/rest2$#', '/login', self::baseUrl());
+    }
 
     /**
      * @param  User  $user  MCP Client user
@@ -219,7 +233,7 @@ final readonly class StagHttpClient implements StagClient
     private function request(string $accept): PendingRequest
     {
         // Normalizing to always include a trailing slash
-        $baseUrl = rtrim(self::BASE_URL, '/').'/';
+        $baseUrl = self::baseUrl().'/';
 
         $r = Http::baseUrl($baseUrl)->accept($accept);
 

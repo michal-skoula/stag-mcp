@@ -6,6 +6,7 @@ use App\Contracts\StagClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\PaginatesResponses;
 use App\Mcp\Concerns\RequiresStagLogin;
+use App\Mcp\Concerns\UsesPreferredLanguage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
@@ -28,6 +29,7 @@ class SearchSubjectsTool extends Tool
 {
     use PaginatesResponses;
     use RequiresStagLogin;
+    use UsesPreferredLanguage;
 
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fpredmety
 
@@ -52,7 +54,7 @@ class SearchSubjectsTool extends Tool
             'year' => $schema->anyOf([$schema->string(), $schema->integer()])
                 ->description('Academic year as its starting year: 2025 means 2025/2026. Defaults to the current academic year.'),
             'language' => $schema->string()
-                ->description('Language for the names STAG translates, "cs" or "en". Subjects without a translation keep their Czech name.'),
+                ->description('Language for the names STAG translates, "cs" or "en". Subjects without a translation keep their Czech name. Defaults to the saved language preference.'),
             ...$this->paginationInputSchema($schema, 'subjects'),
         ];
     }
@@ -110,7 +112,7 @@ class SearchSubjectsTool extends Tool
         $params = array_filter([
             'fakulta' => $validated['faculty'] ?? null,
             'rok' => isset($validated['year']) ? (string) $validated['year'] : null,
-            'lang' => $validated['language'] ?? null,
+            'lang' => $this->preferredLanguage($validated['language'] ?? null),
         ], fn ($value) => $value !== null);
 
         // getPredmetyByFakulta has no exact-match filters of its own beyond

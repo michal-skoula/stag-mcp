@@ -2,9 +2,9 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Models\User;
+use App\Services\Stag\StagClientFactory;
 use App\Services\StudyPlans\StudyPlanRepository;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -72,7 +72,7 @@ class ListCertifikatyTool extends Tool
         ]);
 
         try {
-            $certificates = (new StudyPlanRepository(new StagHttpClient($user)))->certificates();
+            $certificates = (new StudyPlanRepository(app(StagClientFactory::class)->for($user)))->certificates();
         } catch (StagException $e) {
             return Response::error($e->getMessage());
         }

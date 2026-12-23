@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Cache;
 final readonly class StudyPlanRepository
 {
     /** Versioned: a cached plan is the shape {@see StudyPlan::toArray()} had when it was stored. */
-    public const string PLAN_CACHE_PREFIX = 'stag_study_plan_v2_';
+    public const string PLAN_CACHE_PREFIX = 'stag_study_plan_v3_';
 
     public const string CERTIFICATES_CACHE_KEY = 'stag_certificates';
 

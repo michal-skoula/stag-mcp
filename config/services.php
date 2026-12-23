@@ -37,6 +37,12 @@ return [
 
     'stag' => [
         /*
+         * The REST2 root of the school's STAG. Point it at another school's to
+         * run the server there. Some tools assume ZČU, see the README.
+         */
+        'base_url' => env('STAG_BASE_URL', 'https://stag-ws.zcu.cz/ws/services/rest2'),
+
+        /*
          * Exposes prepare-exam-registration and confirm-exam-registration,
          * which register and unregister students for exam terms in production
          * STAG. Off unless switched on explicitly.

@@ -5,7 +5,9 @@ namespace App\Mcp\Servers;
 use App\Mcp\Methods\InstrumentedCallTool;
 use App\Mcp\Tools\ConfirmExamRegistrationTool;
 use App\Mcp\Tools\GetAcademicCalendarTool;
+use App\Mcp\Tools\GetClassGradesTool;
 use App\Mcp\Tools\GetGradesTool;
+use App\Mcp\Tools\GetPreferencesTool;
 use App\Mcp\Tools\GetProfileTool;
 use App\Mcp\Tools\GetProgramInfoTool;
 use App\Mcp\Tools\GetStudijniPlanTool;
@@ -25,6 +27,7 @@ use App\Mcp\Tools\ReportIssueTool;
 use App\Mcp\Tools\SearchProgramyTool;
 use App\Mcp\Tools\SearchSubjectsTool;
 use App\Mcp\Tools\SearchTeachersTool;
+use App\Mcp\Tools\UpdatePreferencesTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -50,6 +53,7 @@ class StagMcpServer extends Server
         GetAcademicCalendarTool::class,
         GetTimetableTool::class,
         GetGradesTool::class,
+        GetClassGradesTool::class,
         GetStudyAdvisorTool::class,
         SearchTeachersTool::class,
         GetTeacherTool::class,
@@ -61,6 +65,8 @@ class StagMcpServer extends Server
         ConfirmExamRegistrationTool::class,
         SearchProgramyTool::class,
         GetProgramInfoTool::class,
+        GetPreferencesTool::class,
+        UpdatePreferencesTool::class,
         ReportIssueTool::class,
     ];
 

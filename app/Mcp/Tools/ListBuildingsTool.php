@@ -2,13 +2,13 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\ReportsDataFreshness;
 use App\Mcp\Enums\City;
 use App\Mcp\Enums\Location;
 use App\Models\User;
 use App\Services\Stag\ReferenceData;
+use App\Services\Stag\StagClientFactory;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -121,7 +121,7 @@ class ListBuildingsTool extends Tool
         }
 
         try {
-            $budovy = (new ReferenceData(new StagHttpClient($user)))->buildings();
+            $budovy = (new ReferenceData(app(StagClientFactory::class)->for($user)))->buildings();
         } catch (StagException $e) {
             return Response::error($e->getMessage());
         }

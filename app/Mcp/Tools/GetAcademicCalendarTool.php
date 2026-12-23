@@ -2,12 +2,12 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\ReportsDataFreshness;
 use App\Mcp\Enums\CalendarPeriod;
 use App\Models\User;
 use App\Services\Stag\ReferenceData;
+use App\Services\Stag\StagClientFactory;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -93,7 +93,7 @@ class GetAcademicCalendarTool extends Tool
             'year' => 'year must be an academic year as its starting year, e.g. 2025 for 2025/2026.',
         ]);
 
-        $stag = new StagHttpClient($user);
+        $stag = app(StagClientFactory::class)->for($user);
 
         try {
             // Reflects "now" regardless of the requested year, so it is

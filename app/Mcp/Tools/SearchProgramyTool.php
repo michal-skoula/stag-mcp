@@ -2,11 +2,11 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\PaginatesResponses;
 use App\Models\User;
 use App\Services\Programmes\ProgrammeCatalogue;
+use App\Services\Stag\StagClientFactory;
 use App\Services\Teachers\TeacherSearch;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -121,7 +121,7 @@ class SearchProgramyTool extends Tool
         $faculty = isset($validated['faculty']) ? mb_strtoupper(trim($validated['faculty'])) : null;
 
         try {
-            $programmes = (new ProgrammeCatalogue(new StagHttpClient($user)))
+            $programmes = (new ProgrammeCatalogue(app(StagClientFactory::class)->for($user)))
                 ->programmes($faculty, (bool) ($validated['include_expired'] ?? false));
         } catch (StagException $e) {
             return Response::error($e->getMessage());

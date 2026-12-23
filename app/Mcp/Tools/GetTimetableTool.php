@@ -8,6 +8,7 @@ use App\Mcp\Concerns\PaginatesResponses;
 use App\Mcp\Concerns\ReportsDataFreshness;
 use App\Mcp\Concerns\RequiresStagLogin;
 use App\Mcp\Concerns\ResolvesStagIdentity;
+use App\Mcp\Concerns\UsesPreferredLanguage;
 use App\Mcp\Enums\CalendarPeriod;
 use App\Mcp\Enums\Weekday;
 use App\Mcp\Enums\WeekType;
@@ -37,6 +38,7 @@ class GetTimetableTool extends Tool
     use ReportsDataFreshness;
     use RequiresStagLogin;
     use ResolvesStagIdentity;
+    use UsesPreferredLanguage;
 
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Frozvrhy
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fkalendar
@@ -167,12 +169,13 @@ class GetTimetableTool extends Tool
             return Response::error('Could not find a student_id for this account. Pass student_id explicitly; get-profile lists the account\'s roles.');
         }
 
-        $rozvrh = $stag->get('rozvrhy/getRozvrhByStudent', [
+        $rozvrh = $stag->get('rozvrhy/getRozvrhByStudent', array_filter([
             'osCislo' => $osCislo,
             'datumOd' => $dateFrom->format('j.n.Y'),
             'datumDo' => $dateTo->format('j.n.Y'),
             'vsechnyAkce' => 'true',
-        ]);
+            'lang' => $this->preferredLanguage(),
+        ], fn (?string $value) => $value !== null));
 
         $eventsByDate = [];
         foreach ($rozvrh['rozvrhovaAkce'] ?? [] as $row) {
