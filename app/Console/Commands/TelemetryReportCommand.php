@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Mcp\Servers\StagMcpServer;
+use App\Models\CacheLookup;
 use App\Models\StagCall;
 use App\Models\ToolCall;
 use Illuminate\Console\Command;
@@ -56,6 +57,17 @@ class TelemetryReportCommand extends Command
             ->all();
 
         $this->table(['STAG endpoint', 'Calls', 'Errors', 'Avg ms', 'Max ms'], $endpoints);
+        $this->newLine();
+
+        $lookups = CacheLookup::where('created_at', '>=', $since)
+            ->selectRaw("dataset, sum(outcome = 'hit') as hits, sum(outcome = 'miss') as misses, sum(outcome = 'stale') as stale")
+            ->groupBy('dataset')
+            ->orderBy('dataset')
+            ->get()
+            ->map(fn ($row) => [$row->dataset, (int) $row->hits, (int) $row->misses, (int) $row->stale])
+            ->all();
+
+        $this->table(['Cached dataset', 'Hits', 'Misses', 'Stale'], $lookups);
         $this->newLine();
 
         $active = ToolCall::where('created_at', '>=', $since)->whereNotNull('user_id')->distinct()->count('user_id');

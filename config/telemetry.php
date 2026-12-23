@@ -7,8 +7,8 @@ return [
     | Usage telemetry
     |--------------------------------------------------------------------------
     |
-    | When enabled, each MCP tool call and each STAG call is stored in the
-    | `tool_calls` and `stag_calls` tables, so the operator can see which tools
+    | When enabled, each MCP tool call, each STAG call and each shared cache read
+    | is stored (`tool_calls`, `stag_calls`, `cache_lookups`), so the operator can see which tools
     | are used, how fast STAG answers per endpoint and how many users are active.
     |
     | What is stored: the user's id, the tool name, the STAG endpoint path (never

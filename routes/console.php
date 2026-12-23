@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CacheLookup;
 use App\Models\StagCall;
 use App\Models\ToolCall;
 use Illuminate\Foundation\Inspiring;
@@ -13,7 +14,7 @@ Artisan::command('inspire', function () {
 /*
  * Telemetry rows are kept for `telemetry.retention_days`, then deleted.
  */
-Schedule::command('model:prune', ['--model' => [ToolCall::class, StagCall::class]])->daily();
+Schedule::command('model:prune', ['--model' => [ToolCall::class, StagCall::class, CacheLookup::class]])->daily();
 
 /*
  * Hourly, because the job needs an account with a live STAG ticket and the

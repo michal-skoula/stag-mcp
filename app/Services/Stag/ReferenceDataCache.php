@@ -2,7 +2,9 @@
 
 namespace App\Services\Stag;
 
+use App\Events\ReferenceDataRead;
 use App\Exceptions\StagException;
+use App\Services\Observability\StagErrorReporter;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Facades\Cache;
@@ -51,21 +53,30 @@ final readonly class ReferenceDataCache
         $entry = $this->peek($key);
 
         if ($entry !== null && $entry->retrievedAt->addSeconds($ttlSeconds)->isFuture()) {
+            $this->record($key, 'hit');
+
             return $entry;
         }
 
         if ($entry !== null && Cache::has($this->cooldownKey($key))) {
+            $this->record($key, 'stale');
+
             return $entry->asOutdated();
         }
 
         try {
-            return $this->refresh($key, $fetch, $storeEmpty);
+            $fresh = $this->refresh($key, $fetch, $storeEmpty);
+            $this->record($key, 'miss');
+
+            return $fresh;
         } catch (StagException $e) {
             if ($entry === null) {
                 throw $e;
             }
 
             Cache::put($this->cooldownKey($key), true, self::RETRY_COOLDOWN_SECONDS);
+            app(StagErrorReporter::class)->degraded($e, 'reference cache '.$this->dataset($key));
+            $this->record($key, 'stale');
             Log::warning("STAG refresh of [{$key}] failed, serving the snapshot from {$entry->retrievedAt->toIso8601String()}.", [
                 'exception' => $e->getMessage(),
             ]);
@@ -114,6 +125,22 @@ final readonly class ReferenceDataCache
         }
 
         return new CachedStagData($raw['data'], CarbonImmutable::createFromTimestamp($raw['retrieved_at']));
+    }
+
+    private function record(string $key, string $outcome): void
+    {
+        event(new ReferenceDataRead($this->dataset($key), $outcome));
+    }
+
+    /**
+     * The dataset a key belongs to, without the year or department in it, so
+     * telemetry groups them: "stag_ref:calendar:2026" is "calendar".
+     */
+    private function dataset(string $key): string
+    {
+        return str_starts_with($key, 'stag_teachers_')
+            ? 'teachers'
+            : explode(':', preg_replace('/^stag_ref:/', '', $key))[0];
     }
 
     private function cooldownKey(string $key): string
