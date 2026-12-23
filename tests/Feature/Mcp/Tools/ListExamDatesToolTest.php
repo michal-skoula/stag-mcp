@@ -290,3 +290,15 @@ it('pages through the results', function () {
         ->assertSee('"total":30,"offset":20,"count":10')
         ->assertSee('"terms":[{"term_id":21,');
 });
+
+it('keeps a two-semester subject under either semester', function () {
+    fakeTerminy(student: [
+        terminyStudentRow(['termIdno' => 1, 'semestr' => 'ZS i LS']),
+        terminyStudentRow(['termIdno' => 2, 'semestr' => 'LS']),
+    ]);
+
+    listExamDates(['semester' => 'winter'])
+        ->assertSee('"total":1')
+        ->assertSee('"term_id":1')
+        ->assertSee('"semester":"both"');
+});

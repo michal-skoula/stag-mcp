@@ -155,7 +155,8 @@ class ListExamDatesTool extends Tool
             $terms = $service->forStudent($osCislo, $rok);
 
             if ($semestr !== null) {
-                $terms = array_filter($terms, fn (ExamTerm $term) => $term->semestr() === $semestr);
+                /* A subject running through both semesters belongs to each. */
+                $terms = array_filter($terms, fn (ExamTerm $term) => in_array($term->semestr(), [$semestr, 'ZL'], true));
             }
         }
 

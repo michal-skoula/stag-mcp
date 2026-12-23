@@ -80,9 +80,15 @@ final readonly class ExamTerm
         return $this->row['rok'] ?? null;
     }
 
+    /**
+     * "ZS", "LS", or "ZL" for a subject running through both. The student view
+     * spells the last one "ZS i LS".
+     */
     public function semestr(): ?string
     {
-        return $this->row['semestr'] ?? null;
+        $value = $this->row['semestr'] ?? null;
+
+        return $value === 'ZS i LS' ? 'ZL' : $value;
     }
 
     /**
@@ -171,11 +177,11 @@ final readonly class ExamTerm
                 'department' => $row['katedra'] ?? null,
                 'code' => $row['predmet'] ?? null,
                 'year' => $row['rok'] ?? null,
-                'semester' => match ($row['semestr'] ?? null) {
+                'semester' => match ($this->semestr()) {
                     'ZS' => 'winter',
                     'LS' => 'summer',
                     'ZL' => 'both',
-                    default => $row['semestr'] ?? null,
+                    default => $this->semestr(),
                 },
             ],
             'type' => $typeLabel !== null ? ExamTermType::tryFrom($typeLabel)?->label() : null,

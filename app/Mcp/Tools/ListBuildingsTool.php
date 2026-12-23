@@ -56,7 +56,7 @@ class ListBuildingsTool extends Tool
         return [
             'city' => $schema->string()->description($cityDescription),
             'campus' => $schema->string()
-                ->description('Filter by campus or part of town. Accepts a name ('.implode(', ', Location::labels()).') or its raw STAG code ('.implode(', ', Location::values()).'). Names match without regard to case or accents.'),
+                ->description('Filter by campus or part of town. Accepts a name ('.implode(', ', Location::labels()).'), "Bory" for the main campus (Univerzitní), or a raw STAG code ('.implode(', ', Location::values()).'). Names match without regard to case or accents.'),
             'address' => $schema->string()
                 ->description('Case-insensitive substring match against the street, house number, and city.'),
         ];
