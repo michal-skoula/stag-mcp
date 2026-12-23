@@ -42,6 +42,9 @@ return [
          */
         'base_url' => env('STAG_BASE_URL', 'https://stag-ws.zcu.cz/ws/services/rest2'),
 
+        /* MCP requests one user may make a minute before getting a 429. */
+        'requests_per_minute' => (int) env('MCP_REQUESTS_PER_MINUTE', 120),
+
         /*
          * Exposes prepare-exam-registration and confirm-exam-registration,
          * which register and unregister students for exam terms in production

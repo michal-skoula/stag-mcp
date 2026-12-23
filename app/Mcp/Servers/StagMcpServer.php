@@ -3,6 +3,8 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Methods\InstrumentedCallTool;
+use App\Mcp\Prompts\ReadCoursewarePrompt;
+use App\Mcp\Skills\ReadingCoursewareSkill;
 use App\Mcp\Tools\ConfirmExamRegistrationTool;
 use App\Mcp\Tools\GetAcademicCalendarTool;
 use App\Mcp\Tools\GetClassGradesTool;
@@ -32,8 +34,8 @@ use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 
-#[Name('IS-STAG Server')]
-#[Instructions('Provides tools and resources for interacting with IS-STAG.')]
+#[Name('Stagsistent')]
+#[Instructions('Stagsistent reads IS/STAG, the study information system of the University of West Bohemia (ZČU), for the signed-in user: timetable, exam terms, grades, study plan, subjects, teachers, rooms and notifications. It is not an official university service. Subjects are written as department/code, e.g. KIV/PPA1. Times are Prague time. Personal tools already know who the user is, so never ask for a student number. Results often carry Czech text from STAG: answer in the language the user writes in.')]
 class StagMcpServer extends Server
 {
     /**
@@ -81,11 +83,11 @@ class StagMcpServer extends Server
         $this->addMethod('tools/call', InstrumentedCallTool::class);
     }
 
-    protected array $resources = [
-        //
+    protected array $prompts = [
+        ReadCoursewarePrompt::class,
     ];
 
-    protected array $prompts = [
-        //
+    protected array $skills = [
+        ReadingCoursewareSkill::class,
     ];
 }
