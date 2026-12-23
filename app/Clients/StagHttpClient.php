@@ -48,6 +48,25 @@ final readonly class StagHttpClient implements StagClient
     }
 
     /**
+     * For the services answering `text/plain` rather than JSON, such as the
+     * `terminy` writes, which reply with the literal `OK` or a free-text
+     * reason. `get()` would decode either into an empty array.
+     *
+     * @param  array<string, mixed>  $query  Request's query string (&key=val)
+     *
+     * @throws StagException
+     */
+    public function getText(string $path, array $query = []): string
+    {
+        return $this->sendRaw(
+            'GET',
+            $path,
+            fn (PendingRequest $r) => $r->get($path, $this->withDefaults($query)),
+            accept: 'text/plain',
+        )->body();
+    }
+
+    /**
      * @param  array<string, mixed>  $data  Request's JSON body
      * @return array<array-key, mixed>
      *

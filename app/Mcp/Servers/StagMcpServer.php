@@ -3,6 +3,7 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Methods\InstrumentedCallTool;
+use App\Mcp\Tools\ConfirmExamRegistrationTool;
 use App\Mcp\Tools\GetAcademicCalendarTool;
 use App\Mcp\Tools\GetGradesTool;
 use App\Mcp\Tools\GetProfileTool;
@@ -19,6 +20,7 @@ use App\Mcp\Tools\ListExamDatesTool;
 use App\Mcp\Tools\ListNotificationsTool;
 use App\Mcp\Tools\ListRoomsTool;
 use App\Mcp\Tools\MarkNotificationsReadTool;
+use App\Mcp\Tools\PrepareExamRegistrationTool;
 use App\Mcp\Tools\ReportIssueTool;
 use App\Mcp\Tools\SearchProgramyTool;
 use App\Mcp\Tools\SearchSubjectsTool;
@@ -55,6 +57,8 @@ class StagMcpServer extends Server
         GetStudijniPokrokTool::class,
         ListCertifikatyTool::class,
         ListExamDatesTool::class,
+        PrepareExamRegistrationTool::class,
+        ConfirmExamRegistrationTool::class,
         SearchProgramyTool::class,
         GetProgramInfoTool::class,
         ReportIssueTool::class,
