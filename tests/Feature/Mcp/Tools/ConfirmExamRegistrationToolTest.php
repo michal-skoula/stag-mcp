@@ -208,3 +208,22 @@ it('rejects a call missing any restated fact before touching STAG', function (st
 
     expect(writesSent())->toBe(0);
 })->with(['subject', 'date', 'time_from', 'room']);
+
+it('works for a client signed in through OAuth, which is a different guard', function () {
+    $token = null;
+
+    StagMcpServer::actingAs($this->user, 'api')
+        ->tool(PrepareExamRegistrationTool::class, ['term_id' => 1239020, 'action' => 'register'])
+        ->assertOk()
+        ->assertStructuredContent(function (AssertableJson $json) use (&$token) {
+            $token = $json->toArray()['confirmation']['token'];
+            $json->etc();
+        });
+
+    $this->stag->student = [terminyStudentRow(['zapsan' => true, 'obsazeni' => '20'])];
+
+    StagMcpServer::actingAs($this->user, 'api')
+        ->tool(ConfirmExamRegistrationTool::class, ['confirmation_token' => $token, ...CONFIRM_RESTATED])
+        ->assertOk()
+        ->assertSee('"action":"register"');
+});

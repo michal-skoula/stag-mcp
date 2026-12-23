@@ -99,7 +99,7 @@ class ConfirmExamRegistrationTool extends Tool
 
         try {
             $result = (new ExamRegistrar($stag))->confirm(
-                $request->user('sanctum')->getAuthIdentifier(),
+                (int) auth()->id(),
                 $validated['confirmation_token'],
                 $validated,
             );

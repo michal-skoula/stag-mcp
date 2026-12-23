@@ -110,7 +110,7 @@ class PrepareExamRegistrationTool extends Tool
 
         try {
             $prepared = (new ExamRegistrar($stag))->prepare(
-                $request->user('sanctum')->getAuthIdentifier(),
+                (int) auth()->id(),
                 $osCislo,
                 $validated['term_id'],
                 ExamRegistrationAction::from($validated['action']),
