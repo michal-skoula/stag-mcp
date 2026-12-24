@@ -21,7 +21,8 @@ COPY . .
 RUN composer dump-autoload --optimize --no-dev
 
 
-FROM node:24-bookworm-slim AS assets
+# The built files are the same on every platform, so build them on the runner's own.
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS assets
 
 WORKDIR /app
 COPY package.json package-lock.json ./
