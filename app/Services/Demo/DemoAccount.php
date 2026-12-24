@@ -11,19 +11,21 @@ use Illuminate\Support\Str;
  */
 class DemoAccount
 {
-    public const string EMAIL = 'visitor@demo.invalid';
+    /** Nobody can register an address here, see RegisterRequest. */
+    public const string DOMAIN = 'demo.invalid';
 
+    public const string EMAIL = 'visitor@'.self::DOMAIN;
+
+    /**
+     * Created as a demo account in one write, so there is never a moment when
+     * it is anything else, and only ever a demo account is returned.
+     */
     public function visitor(): User
     {
-        $user = User::where('email', self::EMAIL)->first();
-
-        if ($user !== null) {
-            return $user;
-        }
-
-        $user = User::createOrFirst(['email' => self::EMAIL], ['name' => 'Jana Ukázková', 'password' => Str::random(64)]);
-        $user->forceFill(['is_demo' => true])->save();
-
-        return $user;
+        return User::where('email', self::EMAIL)->where('is_demo', true)->first()
+            ?? User::unguarded(fn () => User::createOrFirst(
+                ['email' => self::EMAIL, 'is_demo' => true],
+                ['name' => 'Jana Ukázková', 'password' => Str::random(64)],
+            ));
     }
 }

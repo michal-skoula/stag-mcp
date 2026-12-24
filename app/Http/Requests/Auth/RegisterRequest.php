@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Services\Demo\DemoAccount;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)],
+            /* The demo domain belongs to the app, see DemoAccount. */
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'not_regex:/@'.preg_quote(DemoAccount::DOMAIN, '/').'$/i', Rule::unique(User::class)],
             'password' => ['required', 'confirmed', Password::defaults()],
         ];
     }

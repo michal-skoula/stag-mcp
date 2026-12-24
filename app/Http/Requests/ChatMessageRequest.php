@@ -14,6 +14,9 @@ class ChatMessageRequest extends FormRequest
     /** Longest question a visitor can send. */
     public const int MAX_QUESTION = 600;
 
+    /** Longest conversation sent along, so nobody can inflate the bill with a made-up one. */
+    public const int MAX_CONVERSATION = 16_000;
+
     /**
      * @return array<string, list<mixed>>
      */
@@ -48,6 +51,11 @@ class ChatMessageRequest extends FormRequest
     public function history(): array
     {
         $messages = array_values($this->validated('messages'));
+
+        /* The oldest turns go first when the conversation has grown too long. */
+        while (count($messages) > 1 && array_sum(array_map(fn (array $message) => mb_strlen($message['content']), $messages)) > self::MAX_CONVERSATION) {
+            array_shift($messages);
+        }
 
         /* A conversation the model reads has to open with the user. */
         while ($messages !== [] && $messages[0]['role'] !== 'user') {
