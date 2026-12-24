@@ -3,6 +3,7 @@
 namespace App\Services\Grades;
 
 use App\Mcp\Enums\SubjectCompletionStatus;
+use Collator;
 
 /**
  * Every enrolment on one subject, from `znamky/getZnamkyByPredmet`.
@@ -35,7 +36,10 @@ final readonly class ClassRoster
             ];
         }, $rows);
 
-        usort($students, fn (array $a, array $b) => strcoll($a['name'], $b['name']) ?: strcmp($a['student_id'], $b['student_id']));
+        /* Czech collation, or "Černý" would sort after "Zelený". */
+        $collator = new Collator('cs_CZ');
+
+        usort($students, fn (array $a, array $b) => $collator->compare($a['name'], $b['name']) ?: strcmp($a['student_id'], $b['student_id']));
 
         return new self($students);
     }

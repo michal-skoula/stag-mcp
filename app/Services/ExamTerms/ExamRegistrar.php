@@ -243,11 +243,22 @@ final readonly class ExamRegistrar
         return $warnings;
     }
 
+    /**
+     * "KIV/DB1 on 2027-01-11 at 13:00 in UU 108", leaving out what STAG leaves
+     * empty. Many exams have no room.
+     */
     private function describe(ExamTerm $term): string
     {
         $facts = $term->identifyingFacts();
+        $parts = [$facts['subject']];
 
-        return trim("{$facts['subject']} on {$facts['date']} at {$facts['time_from']} in {$facts['room']}");
+        foreach (['date' => 'on', 'time_from' => 'at', 'room' => 'in'] as $field => $word) {
+            if ($facts[$field] !== null) {
+                $parts[] = "{$word} {$facts[$field]}";
+            }
+        }
+
+        return implode(' ', $parts);
     }
 
     private static function cacheKey(string $token): string
