@@ -36,7 +36,7 @@ final class OnboardingAnswers
                 'suggested' => $suggestion['value'] ?? null,
                 'guessed' => $suggestion['guessed'] ?? $question->isGuess(),
                 'confirmed' => $confirmed,
-                'needs_answer' => $confirmed === null,
+                'needs_answer' => ! $record?->hasAnswered($question),
             ];
         }, OnboardingQuestion::cases());
 
@@ -52,7 +52,7 @@ final class OnboardingAnswers
      * Stores the user's answers, whether they accepted a suggestion or typed
      * their own, and writes through to the preference where one exists.
      *
-     * @param  array<string, mixed>  $answers  keyed by {@see OnboardingQuestion} value
+     * @param  array<string, mixed>  $answers  keyed by {@see OnboardingQuestion} value, null to clear
      */
     public function confirm(User $user, array $answers): OnboardingSuggestion
     {

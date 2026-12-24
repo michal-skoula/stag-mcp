@@ -82,7 +82,7 @@ class ChatAgent
     private function systemPrompt(User $actor, string $locale): string
     {
         $today = CarbonImmutable::now('Europe/Prague')->locale('en')->translatedFormat('l j F Y');
-        $language = $locale === 'en' ? 'English' : 'Czech';
+        $language = $locale === 'en' ? 'English' : 'Czech, addressing the student informally (tykej)';
 
         $prompt = <<<PROMPT
             You are Stagsistent, the chat on the Stagsistent website. You help students of the University of West Bohemia (ZČU) with IS/STAG, its study information system: timetable, exam terms, grades, study plan, subjects, teachers, rooms and notifications. You are not an official university service.
