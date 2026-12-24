@@ -1,47 +1,35 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Working in this repository
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first commit. It covers commits, pull requests and what happens in review.
 
-## Prerequisites
+Read [CLAUDE.md](CLAUDE.md) too, whichever agent you are. It holds the code style and the Laravel guidelines.
 
-Verify that PHP and Composer are available:
+## What this project is
 
-```sh
-php -v
-composer -V
-```
+An MCP server, written in Laravel, that gives AI assistants the timetable, grades, exams and other records in IS/STAG, the study information system of Czech universities. Students and teachers sign in, link their STAG account once and connect their assistant to `/mcp/stag`. [README.md](README.md) explains both layers of authentication and how to write a tool.
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
+## Commands
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
+composer setup                          # install, create .env, migrate, make OAuth keys, build assets
+composer dev                            # run it on http://127.0.0.1:8000
+vendor/bin/pint                         # format; CI runs it with --test
+composer test                           # every test
+php artisan test --compact --filter=x   # some of them
+php artisan mcp:inspect                 # call the tools by hand, against the real STAG
+docker build -t stag-mcp .              # the container image
 ```
 
-Windows PowerShell:
+## Things to know
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
+- STAG's API is odd and its documentation is often wrong. `.claude/skills/stag-quirks/SKILL.md` lists what was found by trying. Read it before you touch a STAG call, and `.claude/skills/writing-stag-tools/SKILL.md` before you add or change a tool.
+- STAG is a production system with real student records, and its writes are plain GET requests. Never call a writing endpoint to see what it does.
+- Without OAuth signing keys, `/mcp/stag` answers 500 instead of 401 to anyone without a valid personal token. The tests pass either way, so they won't tell you.
+- There is no page at `/`. It answers 404. Use `/up` or `/login` to see whether the app runs.
+- `/up` doesn't touch the database. `/login` does, because sessions are stored there.
 
-Linux:
+## Deploys
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
+Every push to `main` deploys to production, so nothing goes there except through a pull request. The server runs PHP 8.5 with nginx, MySQL, a queue worker and the scheduler.
 
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+The container runs the same app on PHP 8.4, see "Running it in Docker" in the README. Code has to work on both versions.
