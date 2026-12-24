@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Contracts\IssueReportDestination;
 use App\Services\Reports\IssueReportManager;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +35,18 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureOAuth();
         $this->configureRateLimits();
+        $this->trustProxies();
+    }
+
+    /**
+     * Behind a reverse proxy the app sees HTTP from the proxy's address. Read
+     * from config, so it also works with a cached config.
+     */
+    private function trustProxies(): void
+    {
+        if (filled($proxies = config('app.trusted_proxies'))) {
+            TrustProxies::at($proxies === '*' ? '*' : array_map(trim(...), explode(',', $proxies)));
+        }
     }
 
     /**
