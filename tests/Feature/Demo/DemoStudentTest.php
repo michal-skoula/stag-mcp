@@ -94,6 +94,37 @@ it('remembers a demo exam registration', function () {
         ->assertSee('"term_id":9100007');
 });
 
+it('refuses a full demo term the way STAG would', function () {
+    $user = demo();
+    $confirmation = null;
+
+    StagMcpServer::actingAs($user)
+        ->tool(PrepareExamRegistrationTool::class, ['term_id' => 9100005, 'action' => 'register'])
+        ->assertOk()
+        ->assertStructuredContent(function (AssertableJson $json) use (&$confirmation) {
+            $confirmation = $json->toArray()['confirmation'];
+            $json->etc();
+        });
+
+    StagMcpServer::actingAs($user)
+        ->tool(ConfirmExamRegistrationTool::class, ['confirmation_token' => $confirmation['token'], ...$confirmation['restate']])
+        ->assertHasErrors(['Termín je plný']);
+
+    StagMcpServer::actingAs($user)
+        ->tool(ListExamDatesTool::class, ['registered_only' => true])
+        ->assertDontSee('"term_id":9100005');
+});
+
+it('counts the same earned credits in the grades as in the study record', function () {
+    $earned = (int) simplexml_load_string(DemoData::studentRecordXml())->kredityZiskaneCelkem;
+
+    StagMcpServer::actingAs(demo())
+        ->tool(GetGradesTool::class, ['all_years' => true])
+        ->assertStructuredContent(fn (AssertableJson $json) => $json
+            ->where('summary.credits_earned', fn (int|float $credits) => (int) $credits === $earned)
+            ->etc());
+});
+
 it('marks demo notifications read', function () {
     $user = demo();
 
