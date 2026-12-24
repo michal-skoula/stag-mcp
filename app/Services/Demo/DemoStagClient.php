@@ -114,6 +114,15 @@ final readonly class DemoStagClient implements StagClient
             default => throw $this->unavailable($path),
         };
 
+        /* A full term is refused, in STAG's own words. */
+        if ($path === 'terminy/zapisStudentaNaTermin') {
+            $refusal = collect($this->examTerms())->firstWhere('termIdno', $term)['textDuvoduProcNelzeZapsatOdepsat'] ?? null;
+
+            if ($refusal !== null) {
+                return $refusal;
+            }
+        }
+
         $current = $this->state($key, $key === 'registered' ? DemoData::REGISTERED_AT_START : []);
         $this->remember($key, array_values($add ? array_unique([...$current, $term]) : array_diff($current, [$term])));
 

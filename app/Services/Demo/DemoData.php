@@ -63,6 +63,9 @@ final class DemoData
         'KIV/ADT' => '2', 'KIV/IDT' => '1', 'KIV/PCT' => '3', 'KIV/ZPP' => 'S', 'KMA/DMA' => '2', 'UJP/AEP3' => '1',
     ];
 
+    /** Physical education, taken in both semesters of the first year for a zápočet and one credit. */
+    private const string PHYSICAL_EDUCATION = 'UTS/TV';
+
     /** @var array<string, array{string, int, string}> */
     private const array CURRENT = [
         'KIV/OKS' => ['Ověřování kvality software', 4, 'ZS'],
@@ -184,6 +187,10 @@ final class DemoData
             $rows[] = self::gradeRow($code, $last, $semester, self::GRADES[$code]);
         }
 
+        foreach (['ZS', 'LS'] as $semester) {
+            $rows[] = self::gradeRow(self::PHYSICAL_EDUCATION, $last, $semester, 'S');
+        }
+
         foreach (self::CURRENT as $code => [, , $semester]) {
             $rows[] = self::gradeRow($code, $now, $semester, null);
         }
@@ -216,6 +223,21 @@ final class DemoData
             }
         }
 
+        [$department, $short] = explode('/', self::PHYSICAL_EDUCATION);
+
+        foreach (['ZS', 'LS'] as $semester) {
+            $rows[] = [
+                'osCislo' => self::OS_CISLO,
+                'semestr' => $semester,
+                'rok' => (string) (self::academicYear() - 1),
+                'katedra' => $department,
+                'zkratka' => $short,
+                'absolvoval' => 'A',
+                'nazevPredmetu' => 'Tělesná výchova',
+                'pocetKreditu' => 1,
+            ];
+        }
+
         return $rows;
     }
 
@@ -246,10 +268,9 @@ final class DemoData
             $firstYear .= $subject($code, $current - 1, $semester, $credits, true, self::GRADES[$code]);
         }
 
-        /* Physical education, two semesters of one credit each. */
         foreach (['ZS', 'LS'] as $semester) {
             $earned++;
-            $firstYear .= $subject('UTS/TV', $current - 1, $semester, 1, true, 'S');
+            $firstYear .= $subject(self::PHYSICAL_EDUCATION, $current - 1, $semester, 1, true, 'S');
         }
 
         $secondYear = '';
