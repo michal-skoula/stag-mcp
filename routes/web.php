@@ -2,10 +2,14 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\OnboardingSuggestionController;
 use App\Http\Controllers\SchoolController;
 use App\Http\Controllers\StagAuthorizationController;
 use Illuminate\Support\Facades\Route;
+
+// The website chat, open to visitors. Its limits live in the controller.
+Route::post('chat/messages', [ChatController::class, 'store'])->name('chat.messages');
 
 // Auth
 Route::middleware('guest')->group(function (): void {

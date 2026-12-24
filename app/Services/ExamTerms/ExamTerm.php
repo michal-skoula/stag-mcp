@@ -188,6 +188,7 @@ final readonly class ExamTerm
             'type_label' => $typeLabel,
             'status' => $this->status()?->label() ?? ($row['platnost'] ?? null),
             'date' => $this->date?->toDateString(),
+            'weekday' => $this->date?->englishDayOfWeek,
             'time' => [
                 'from' => $this->timeFrom(),
                 'to' => self::toTime($row['casDo'] ?? null),

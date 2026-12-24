@@ -317,7 +317,7 @@ final class DemoData
         return array_map(function (array $row) use ($registeredTermIds, $queuedTermIds) {
             [$id, $code, $type, $days, $start, $end, $building, $room, $teacher, $taken, $limit] = $row;
             [$department, $short] = explode('/', $code);
-            $date = self::weekday(self::today()->addDays($days));
+            $date = self::examDay(self::today()->addDays($days));
             $registered = in_array($id, $registeredTermIds, true);
             $full = $limit !== null && $taken >= $limit;
             $person = self::TEACHERS[$teacher];
@@ -570,8 +570,16 @@ final class DemoData
         return array_values(array_filter($week, fn (array $class) => $class[0] === $date->dayOfWeekIso));
     }
 
-    private static function weekday(CarbonImmutable $date): CarbonImmutable
+    /**
+     * Exams fall on working days, and not over the Christmas break: a date
+     * inside it moves past New Year, keeping the gaps between terms.
+     */
+    private static function examDay(CarbonImmutable $date): CarbonImmutable
     {
+        if (($date->month === 12 && $date->day >= 21) || ($date->month === 1 && $date->day <= 3)) {
+            $date = $date->addDays(14);
+        }
+
         return $date->isWeekend() ? $date->next('Monday') : $date;
     }
 
