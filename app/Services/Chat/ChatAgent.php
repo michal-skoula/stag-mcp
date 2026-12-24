@@ -38,8 +38,8 @@ class ChatAgent
         $messages = array_map(fn (array $message) => ['role' => $message['role'], 'text' => $message['content']], $history);
 
         for ($step = 1; $step <= $this->maxSteps; $step++) {
-            /* The last step gets no tools, so the model has to answer with what it has. */
-            $stream = $this->llm->stream($system, $messages, $step === $this->maxSteps ? [] : $definitions);
+            /* The last step may not call a tool, so the model has to answer with what it has. */
+            $stream = $this->llm->stream($system, $messages, $definitions, allowTools: $step < $this->maxSteps);
 
             foreach ($stream as $delta) {
                 yield ['type' => 'text', 'text' => $delta];

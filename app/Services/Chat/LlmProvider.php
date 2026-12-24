@@ -19,9 +19,11 @@ interface LlmProvider
      *
      * @param  list<array<string, mixed>>  $messages
      * @param  list<array{name: string, description: string, input_schema: array<string, mixed>}>  $tools
+     * @param  bool  $allowTools  False to make the model answer in text. The tools are still
+     *                            sent, because a history with tool calls is rejected without them.
      * @return Generator<int, string, mixed, LlmTurn>
      *
      * @throws ChatException
      */
-    public function stream(string $system, array $messages, array $tools): Generator;
+    public function stream(string $system, array $messages, array $tools, bool $allowTools = true): Generator;
 }

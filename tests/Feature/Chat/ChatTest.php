@@ -176,3 +176,24 @@ it('never lends visitors an account someone registered at the demo address', fun
     expect(fn () => app(DemoAccount::class)->visitor())->toThrow(QueryException::class)
         ->and($impostor->fresh()->is_demo)->toBeFalse();
 });
+
+it('still defines the tools on the last step but forbids calling them', function (string $provider, mixed $none) {
+    config(['chat.provider' => $provider, 'chat.max_steps' => 2, 'chat.base_url' => 'https://llm.example/v1']);
+    $call = $provider === 'anthropic'
+        ? anthropicToolCall('get-profile', [])
+        : sse([['choices' => [['delta' => ['tool_calls' => [['index' => 0, 'id' => 'c1', 'function' => ['name' => 'get-profile', 'arguments' => '{}']]]], 'finish_reason' => 'tool_calls']]]]);
+    $answer = $provider === 'anthropic'
+        ? anthropicText('Hotovo.')
+        : sse([['choices' => [['delta' => ['content' => 'Hotovo.'], 'finish_reason' => 'stop']]]]);
+    Http::fake(['llm.example/*' => Http::sequence()->push($call)->push($answer)]);
+
+    expect(ask()->assertOk()->streamedContent())->toContain('Hotovo.');
+
+    [$first, $last] = Http::recorded()->map(fn (array $pair) => $pair[0])->all();
+    expect($first->data())->not->toHaveKey('tool_choice')
+        ->and($last['tools'])->not->toBeEmpty()
+        ->and($last['tool_choice'])->toBe($none);
+})->with([
+    'anthropic' => ['anthropic', ['type' => 'none']],
+    'openai compatible' => ['openai', 'none'],
+]);

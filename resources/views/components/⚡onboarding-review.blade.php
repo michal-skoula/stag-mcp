@@ -45,13 +45,14 @@ new class extends Component
         $this->status = $answers['status'];
 
         foreach ($answers['questions'] as $question) {
-            $value = $question['confirmed'] ?? $question['suggested'];
+            /* A cleared answer stays empty rather than falling back to the suggestion. */
+            $value = $question['needs_answer'] ? $question['suggested'] : $question['confirmed'];
 
             match ($question['question']) {
                 OnboardingQuestion::Programme->value => $this->programme = $value,
                 OnboardingQuestion::Faculty->value => $this->faculty = $value,
                 OnboardingQuestion::StudyStart->value => $this->studyStart = $value === null ? null : (string) $value,
-                OnboardingQuestion::City->value => [$this->city, $this->cityGuessed] = [$value, $question['confirmed'] === null && $question['guessed']],
+                OnboardingQuestion::City->value => [$this->city, $this->cityGuessed] = [$value, $question['needs_answer'] && $question['guessed']],
                 default => null,
             };
         }
@@ -78,6 +79,8 @@ new class extends Component
 
     public function save(OnboardingAnswers $answers): void
     {
+        $this->saved = false;
+
         $this->validate([
             'programme' => ['nullable', 'string', 'max:255'],
             'faculty' => ['nullable', 'string', 'max:20'],
@@ -85,12 +88,28 @@ new class extends Component
             'city' => ['nullable', 'string', 'max:255'],
         ], attributes: ['studyStart' => __('validation.attributes.study_start')]);
 
-        $values = array_filter([
+        $entered = [
             OnboardingQuestion::Programme->value => $this->programme,
             OnboardingQuestion::Faculty->value => $this->faculty,
             OnboardingQuestion::StudyStart->value => blank($this->studyStart) ? null : (int) $this->studyStart,
             OnboardingQuestion::City->value => $this->city,
-        ], fn (mixed $value) => filled($value));
+        ];
+
+        $shown = [];
+
+        foreach ($answers->forUser($this->user()->unsetRelation('onboardingSuggestion'))['questions'] as $question) {
+            $shown[$question['question']] = $question['needs_answer'] ? $question['suggested'] : $question['confirmed'];
+        }
+
+        /* A blank field is an answer only if it had a value to clear. Otherwise
+         * it is left open for a later read from STAG to fill. */
+        $values = [];
+
+        foreach ($entered as $key => $value) {
+            if (filled($value) || filled($shown[$key] ?? null)) {
+                $values[$key] = filled($value) ? $value : null;
+            }
+        }
 
         if ($values !== []) {
             $answers->confirm($this->user(), $values);
@@ -145,11 +164,13 @@ new class extends Component
             <div class="sm:col-span-2">
                 <label for="programme" class="label">{{ __('account.review.programme') }}</label>
                 <input wire:model="programme" id="programme" class="field">
+                @error('programme') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <label for="faculty" class="label">{{ __('account.review.faculty') }}</label>
                 <input wire:model="faculty" id="faculty" class="field">
+                @error('faculty') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
             </div>
 
             <div>
@@ -162,6 +183,7 @@ new class extends Component
             <div class="sm:col-span-2">
                 <label for="review-city" class="label">{{ __('account.review.city') }}</label>
                 <input wire:model="city" id="review-city" class="field">
+                @error('city') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                 @if ($cityGuessed)
                     <p class="mt-1 text-sm text-muted">{{ __('account.review.city_guess') }}</p>
                 @endif

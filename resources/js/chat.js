@@ -96,6 +96,10 @@ function chat(root) {
         let frame = 0;
 
         const fail = (message) => {
+            /* Show whatever arrived, and the error under it: text had hidden the status line. */
+            cancelAnimationFrame(frame);
+            if (text) render(body, text);
+            status.hidden = false;
             status.textContent = message;
             status.className = 'text-danger';
             history.pop();

@@ -23,7 +23,7 @@ final readonly class AnthropicProvider implements LlmProvider
         private int $maxTokens,
     ) {}
 
-    public function stream(string $system, array $messages, array $tools): Generator
+    public function stream(string $system, array $messages, array $tools, bool $allowTools = true): Generator
     {
         $body = [
             'model' => $this->model,
@@ -37,6 +37,10 @@ final readonly class AnthropicProvider implements LlmProvider
 
         if ($tools !== []) {
             $body['tools'] = $tools;
+
+            if (! $allowTools) {
+                $body['tool_choice'] = ['type' => 'none'];
+            }
         }
 
         $headers = ['x-api-key' => $this->apiKey, 'anthropic-version' => '2026-10-21'];

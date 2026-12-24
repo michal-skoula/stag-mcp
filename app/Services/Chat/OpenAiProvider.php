@@ -19,7 +19,7 @@ final readonly class OpenAiProvider implements LlmProvider
         private int $maxTokens,
     ) {}
 
-    public function stream(string $system, array $messages, array $tools): Generator
+    public function stream(string $system, array $messages, array $tools, bool $allowTools = true): Generator
     {
         /* OpenAI's own current models only take the newer name, most others only the old one. */
         $limit = str_contains($this->baseUrl, 'api.openai.com') ? 'max_completion_tokens' : 'max_tokens';
@@ -37,6 +37,10 @@ final readonly class OpenAiProvider implements LlmProvider
                 'description' => $tool['description'],
                 'parameters' => $tool['input_schema'],
             ]], $tools);
+
+            if (! $allowTools) {
+                $body['tool_choice'] = 'none';
+            }
         }
 
         try {

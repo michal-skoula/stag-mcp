@@ -70,3 +70,36 @@ it('sends the browser to STAG with a one-time value only it knows', function () 
     $component->assertRedirectContains('https://stag-ws.zcu.cz/ws/login?originalURL=');
     $component->assertRedirectContains(urlencode('state='.$state));
 });
+
+it('keeps a cleared field cleared, preference included', function () {
+    $user = userWithSuggestions();
+    $user->preferences()->create(['city' => 'Plzeň']);
+
+    Livewire::actingAs($user)->test('onboarding-review')->set('city', '')->call('save')->assertSet('saved', true);
+
+    expect($user->preferences()->first()->city)->toBeNull();
+    Livewire::actingAs($user->fresh())->test('onboarding-review')->assertSet('city', null)->assertSet('cityGuessed', false);
+});
+
+it('leaves a field with nothing to clear open for a later read', function () {
+    $user = userWithSuggestions();
+
+    Livewire::actingAs($user)->test('onboarding-review')->set('faculty', '')->call('save');
+
+    expect($user->onboardingSuggestion()->first()->confirmed)->not->toHaveKey('faculty');
+});
+
+it('says which field is wrong and does not claim to have saved', function (string $field, int $length) {
+    Livewire::actingAs(userWithSuggestions())
+        ->test('onboarding-review')
+        ->call('save')
+        ->set($field, str_repeat('a', $length))
+        ->call('save')
+        ->assertSet('saved', false)
+        ->assertHasErrors([$field => 'max'])
+        ->assertSeeHtml('text-danger');
+})->with([
+    'programme' => ['programme', 256],
+    'faculty' => ['faculty', 21],
+    'city' => ['city', 256],
+]);
