@@ -5,6 +5,7 @@ use App\Mcp\Tools\GetClassGradesTool;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\Fixtures\GradesFixtures;
 
 beforeEach(function () {
@@ -115,4 +116,21 @@ it('requires a subject', function () {
     StagMcpServer::actingAs(teacher())
         ->tool(GetClassGradesTool::class, [])
         ->assertHasErrors(['department is required', 'code is required']);
+});
+
+it('sorts accented surnames the Czech way', function () {
+    fakeRoster([
+        rosterRow('A25B0001P', 'Zelený'),
+        rosterRow('A25B0002P', 'Černý'),
+        rosterRow('A25B0003P', 'Čapek'),
+        rosterRow('A25B0004P', 'Adamec'),
+    ]);
+
+    StagMcpServer::actingAs(teacher())
+        ->tool(GetClassGradesTool::class, ['department' => 'KIV', 'code' => 'PPA1', 'include_students' => true])
+        ->assertOk()
+        ->assertStructuredContent(function (AssertableJson $json) {
+            expect(array_column($json->toArray()['students'], 'name'))->toBe(['Adamec Jan', 'Čapek Jan', 'Černý Jan', 'Zelený Jan']);
+            $json->etc();
+        });
 });

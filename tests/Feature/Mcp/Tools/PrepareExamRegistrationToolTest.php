@@ -163,3 +163,12 @@ it('errors for a caller with no student role', function () {
 
     prepareExam()->assertHasErrors(['no student role']);
 });
+
+it('describes a term without a room without a dangling "in"', function () {
+    prepareStag(
+        search: [terminyRow(['budova' => null, 'mistnost' => null])],
+        student: [terminyStudentRow(['budova' => null, 'mistnost' => null, 'zapsan' => true])],
+    );
+
+    prepareExam()->assertHasErrors(['You are already registered for KIV/DB1 on 2027-01-11 at 13:00. Nothing was changed.']);
+});
