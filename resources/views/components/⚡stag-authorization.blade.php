@@ -1,39 +1,31 @@
 <?php
 
-use Illuminate\Http\RedirectResponse;
-use Livewire\Attributes\Locked;
+use App\Clients\StagHttpClient;
+use App\Models\User;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
-new class extends Component {
-    /** @var string STAG login URL. todo: resolve URL dynamically based on selected school. */
-    protected const string STAG_AUTH_BASE_URL = 'https://stag-ws.zcu.cz/ws/login';
-
+new class extends Component
+{
     /** @var bool Only support the primary login method set by STAG admins. */
     protected const bool MAIN_LOGIN_METHOD_ONLY = true;
-
-    /** @var string Named route handling STAG token storage. */
-    protected const string CALLBACK_ROUTE = 'stag.authorize';
 
     /** @var bool URL Parameter flag for longer-lived token (ticket). */
     public bool $longLivedToken = true;
 
-
-    public function mount(): void
+    /**
+     * STAG sends the browser back to the callback with the ticket appended, so
+     * the callback URL carries a one-time value only this browser knows.
+     * Without it anyone could link their ticket into someone else's account by
+     * getting them to open a link.
+     */
+    public function stagUrl(string $state): string
     {
-        $this->callbackUrl = route('stag.authorize');
-    }
+        $callback = route('stag.authorize', array_filter(['state' => $state, 'long' => $this->longLivedToken ? 1 : null]));
 
-
-    public function stagUrl(): string
-    {
-        $url = self::STAG_AUTH_BASE_URL;
-        $url .= '?originalURL=' . urlencode(route(self::CALLBACK_ROUTE));
+        $url = StagHttpClient::loginUrl().'?originalURL='.urlencode($callback);
 
         if ($this->longLivedToken) {
-            // Callback URL parameter
-            $url .= urlencode('?long=1');
-
-            // STAG URL parameter
             $url .= '&longTicket=1';
         }
 
@@ -44,37 +36,57 @@ new class extends Component {
         return $url;
     }
 
-    public function navigate(): RedirectResponse
+    public function connect(): void
     {
-        return redirect()->away($this->stagUrl(), status: 301);
+        $state = Str::random(40);
+        session()->put('stag_state', $state);
+
+        $this->redirect($this->stagUrl($state));
+    }
+
+    public function disconnect(): void
+    {
+        $this->user()->update(['stag_token' => null, 'stag_token_valid_until' => null]);
+
+        $this->redirectRoute('dashboard');
+    }
+
+    private function user(): User
+    {
+        return auth()->user();
     }
 };
 ?>
 
 <div>
-    <h2 class="text-sm font-bold mb-0.5">Authorize IS-STAG</h2>
-    <p class="text-sm text-neutral-700 dark:text-neutral-300 mb-3">You will be redirected to a STAG authorization page.</p>
+    @php $user = auth()->user(); @endphp
 
-    <form wire:submit="navigate">
-        <label for="longLivedToken" class="flex items-center gap-2 text-sm mb-2">
-            <input
-                wire:model="longLivedToken"
-                id="longLivedToken"
-                name="longLivedToken"
-                type="checkbox"
-                class="rounded border-neutral-300 dark:border-neutral-700 dark:bg-neutral-950"
-            >
-            Keep token valid for longer
+    <h2 class="text-2xl">{{ __('account.stag.title') }}</h2>
+
+    <p class="mt-1">
+        @if ($user->hasValidStagToken())
+            <span class="font-semibold text-success">{{ $user->stag_token_valid_until ? __('account.stag.connected_until', ['date' => $user->stag_token_valid_until->timezone('Europe/Prague')->translatedFormat('j. n. Y H:i')]) : __('account.stag.connected_until', ['date' => '?']) }}</span>
+        @elseif ($user->stag_token !== null)
+            <span class="font-semibold text-danger">{{ __('account.stag.expired') }}</span>
+        @else
+            <span class="font-semibold">{{ __('account.stag.missing') }}</span>
+        @endif
+    </p>
+    <p class="mt-1 text-muted">{{ __('account.stag.intro') }}</p>
+
+    <form wire:submit="connect" class="mt-4">
+        <label for="longLivedToken" class="mb-3 flex min-h-11 items-center gap-2.5">
+            <input wire:model="longLivedToken" id="longLivedToken" type="checkbox" class="size-5 shrink-0">
+            {{ __('account.stag.long') }}
         </label>
 
-        <button
-            type="submit"
-            class="w-full rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800
-            dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
-        >
-            Authorize
-        </button>
+        <div class="flex flex-wrap gap-3">
+            <button type="submit" class="btn {{ $user->hasValidStagToken() ? 'btn-quiet' : 'btn-ink' }}">
+                {{ $user->stag_token === null ? __('account.stag.connect') : __('account.stag.reconnect') }}
+            </button>
+            @if ($user->stag_token !== null)
+                <button type="button" wire:click="disconnect" class="btn btn-quiet">{{ __('account.stag.disconnect') }}</button>
+            @endif
+        </div>
     </form>
-
-
 </div>

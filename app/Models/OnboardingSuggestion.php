@@ -40,7 +40,15 @@ class OnboardingSuggestion extends Model
     }
 
     /**
-     * The user's answer to one question, if they gave one.
+     * Whether the user answered one question, which includes clearing it.
+     */
+    public function hasAnswered(OnboardingQuestion $question): bool
+    {
+        return array_key_exists($question->value, $this->confirmed ?? []);
+    }
+
+    /**
+     * The user's answer to one question, null if they gave none or cleared it.
      */
     public function confirmedAnswer(OnboardingQuestion $question): mixed
     {

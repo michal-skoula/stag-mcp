@@ -74,30 +74,20 @@ new class extends Component
 ?>
 
 <div>
-    <h2 class="mb-0.5 text-sm font-bold">Connected apps</h2>
-    <p class="mb-3 text-sm text-neutral-700 dark:text-neutral-300">
-        Clients that signed in through OAuth, like Claude.ai or ChatGPT. Add the server to one with
-        <code class="text-xs">{{ route('mcp.stag') }}</code> as its URL.
-    </p>
+    <h3 class="text-xl">{{ __('account.connections.title') }}</h3>
 
     @if ($this->connections->isEmpty())
-        <p class="text-sm text-neutral-600 dark:text-neutral-400">None yet.</p>
+        <p class="mt-1 text-muted">{{ __('account.connections.none') }}</p>
     @else
-        <ul class="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+        <ul class="mt-2 divide-y divide-line">
             @foreach ($this->connections as $connection)
                 <li wire:key="oauth-{{ $connection['client_id'] }}" class="flex items-center justify-between gap-3 py-2">
                     <div class="min-w-0">
-                        <p class="truncate text-sm font-medium">{{ $connection['name'] }}</p>
-                        <p class="text-xs text-neutral-600 dark:text-neutral-400">
-                            Last signed in {{ $connection['connected_at']->diffForHumans() }}
-                        </p>
+                        <p class="truncate font-semibold">{{ $connection['name'] }}</p>
+                        <p class="text-sm text-muted">{{ __('account.connections.signed_in', ['when' => $connection['connected_at']->locale(app()->getLocale())->diffForHumans()]) }}</p>
                     </div>
 
-                    <button
-                        wire:click="disconnect('{{ $connection['client_id'] }}')"
-                        type="button"
-                        class="shrink-0 cursor-pointer text-sm underline"
-                    >Disconnect</button>
+                    <button wire:click="disconnect('{{ $connection['client_id'] }}')" type="button" class="btn btn-quiet shrink-0">{{ __('account.connections.disconnect') }}</button>
                 </li>
             @endforeach
         </ul>
