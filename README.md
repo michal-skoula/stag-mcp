@@ -11,7 +11,19 @@ against your account, so clients never handle it. Clients authenticate to this a
 either through OAuth (Claude.ai, ChatGPT and other remote MCP clients) or with a
 personal bearer token (Claude Code, scripts).
 
-## Setup
+## Self-hosting with Docker
+
+```bash
+cp .env.docker.example .env.docker   # set APP_URL to your public https address
+docker compose --env-file .env.docker up -d
+```
+
+One container runs the web server, the queue worker and the scheduler on
+`127.0.0.1:8080`. Put a TLS reverse proxy in front of it. Keys, the database and
+everything else that must survive an update are in the `data` volume. The same
+guide with every setting is on the running site at `/en/guides/self-hosting`.
+
+## Development setup
 
 ```bash
 composer setup

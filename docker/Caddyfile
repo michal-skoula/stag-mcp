@@ -1,0 +1,35 @@
+# Plain HTTP on 8080. A reverse proxy in front terminates TLS.
+{
+	frankenphp
+	auto_https off
+	admin off
+	persist_config off
+}
+
+:8080 {
+	root * /app/public
+
+	# The chat answers as a stream of events, which compression would hold back.
+	encode zstd gzip {
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/javascript*
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	@assets path /build/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	php_server
+}

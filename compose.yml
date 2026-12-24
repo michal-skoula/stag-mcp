@@ -1,0 +1,30 @@
+# Self-hosting. Copy .env.docker.example to .env.docker, fill it in, then:
+#   docker compose --env-file .env.docker up -d
+services:
+  stagsistent:
+    build: .
+    image: ${STAGSISTENT_IMAGE:-ghcr.io/michal-skoula/stag-mcp:latest}
+    restart: unless-stopped
+    ports:
+      # Only your reverse proxy on this host should reach it.
+      - "127.0.0.1:${STAGSISTENT_PORT:-8080}:8080"
+    environment:
+      APP_URL: ${APP_URL:?set APP_URL to the public https address}
+      SITE_OPERATOR: ${SITE_OPERATOR:-}
+      SITE_CONTACT_EMAIL: ${SITE_CONTACT_EMAIL:-}
+      STAG_BASE_URL: ${STAG_BASE_URL:-https://stag-ws.zcu.cz/ws/services/rest2}
+      STAG_EXAM_REGISTRATION: ${STAG_EXAM_REGISTRATION:-true}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-true}
+      ISSUE_REPORT_DRIVER: ${ISSUE_REPORT_DRIVER:-database}
+      CHAT_PROVIDER: ${CHAT_PROVIDER:-anthropic}
+      CHAT_API_KEY: ${CHAT_API_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-}
+      CHAT_BASE_URL: ${CHAT_BASE_URL:-}
+      CHAT_PROVIDER_NAME: ${CHAT_PROVIDER_NAME:-}
+      CHAT_GUEST_DAILY_TOTAL: ${CHAT_GUEST_DAILY_TOTAL:-300}
+      OPENAI_APPS_CHALLENGE: ${OPENAI_APPS_CHALLENGE:-}
+    volumes:
+      - data:/data
+
+volumes:
+  data:
