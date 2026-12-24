@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Services\Chat\ChatTools;
 use App\Services\Demo\DemoAccount;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -148,4 +149,30 @@ it('sends a tool without arguments an empty object schema, not a list', function
     ask()->assertOk()->streamedContent();
 
     Http::assertSent(fn (Request $request) => ! str_contains($request->body(), '"properties":[]'));
+});
+
+it('drops the oldest turns of an oversized conversation', function () {
+    Http::fake(['api.anthropic.com/v1/messages' => Http::response(anthropicText('ok'))]);
+    $long = str_repeat('a', 8000);
+
+    test()->postJson(route('chat.messages'), ['mode' => 'demo', 'messages' => [
+        ['role' => 'user', 'content' => 'first'],
+        ['role' => 'assistant', 'content' => $long],
+        ['role' => 'user', 'content' => 'second'],
+        ['role' => 'assistant', 'content' => $long],
+        ['role' => 'user', 'content' => 'third'],
+    ]])->assertOk()->streamedContent();
+
+    Http::assertSent(fn (Request $request) => array_column($request['messages'], 'content') === ['second', $long, 'third']);
+});
+
+it('never lends visitors an account someone registered at the demo address', function () {
+    test()->post(route('register'), [
+        'name' => 'x', 'email' => DemoAccount::EMAIL, 'password' => 'password123', 'password_confirmation' => 'password123',
+    ])->assertSessionHasErrors('email');
+
+    $impostor = User::factory()->create(['email' => DemoAccount::EMAIL]);
+
+    expect(fn () => app(DemoAccount::class)->visitor())->toThrow(QueryException::class)
+        ->and($impostor->fresh()->is_demo)->toBeFalse();
 });
