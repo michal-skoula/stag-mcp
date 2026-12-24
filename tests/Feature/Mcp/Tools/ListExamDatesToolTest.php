@@ -84,7 +84,7 @@ it('maps a term into dates, times, capacity and deadlines', function () {
         ->assertSee('"term_id":1239020')
         ->assertSee('"subject":{"department":"KIV","code":"DB1","year":"2026","semester":"winter"}')
         ->assertSee('"type":"exam","type_label":"Zkouška","status":"valid"')
-        ->assertSee('"date":"2027-01-11","time":{"from":"13:00","to":"15:30"}')
+        ->assertSee('"date":"2027-01-11","weekday":"Monday","time":{"from":"13:00","to":"15:30"}')
         ->assertSee('"location":{"building":"UU","room":"108"}')
         ->assertSee('"examiner":{"teacher_id":10001,"name":"Ing. Jan Novák, Ph.D."}')
         ->assertSee('"capacity":{"registered":19,"limit":40,"free":21}')
