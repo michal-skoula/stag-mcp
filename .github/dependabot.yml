@@ -1,0 +1,35 @@
+# One grouped pull request per ecosystem, once a quarter. Security updates are a repository
+# setting (see .github/repo-setup/setup.sh) and arrive as soon as there is a fix.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: quarterly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: quarterly
+    groups:
+      composer:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: quarterly
+    groups:
+      npm:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: quarterly
+    groups:
+      docker:
+        patterns: ["*"]

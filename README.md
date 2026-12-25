@@ -179,3 +179,37 @@ command without running it.
 The `mcp:inspector` command from laravel/mcp opens the same UI on the same route
 but sends no credentials, so every call there fails on *No authenticated user*
 until you paste a token into its Authentication panel yourself.
+
+## Running it in Docker
+
+One container runs the web server on port 8080, the queue worker and the scheduler.
+It speaks plain HTTP, so put a proxy that terminates TLS in front of it.
+
+```bash
+docker build -t stag-mcp .
+docker run -d -p 127.0.0.1:8080:8080 -v stag-data:/data \
+    -e APP_URL=https://stag.example.com stag-mcp
+```
+
+Every start runs the migrations and rebuilds the caches. If the database doesn't answer,
+the container exits, so give it a restart policy.
+
+| Variable | What it does |
+|---|---|
+| `APP_URL` | The public https address. Required. |
+| `APP_KEY` | Generated into `/data` when unset. Set it to the old key when you bring an existing database, or the stored STAG tickets can't be read. |
+| `PASSPORT_PRIVATE_KEY`, `PASSPORT_PUBLIC_KEY` | OAuth signing keys, always both. Generated into `/data` when unset. |
+| `DB_CONNECTION` and the other `DB_*` | SQLite in `/data` by default. For MySQL set `DB_CONNECTION=mysql`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD`. |
+| `TRUSTED_PROXIES` | Whose `X-Forwarded-*` headers to believe. `*` in the image, so only your proxy should reach the port. |
+| `PHP_INI_SCAN_DIR` | `:/app/docker/php` raises PHP's memory limit from 128 MB to 512 MB. Keep the colon. The teacher directory needs over 100 MB to load. |
+
+Other settings are the ones in `.env.example`. Keep the volume on `/data`: it holds the keys and the
+SQLite database.
+
+`docker/heartbeat.sh` checks the app from inside the container and reports to a monitor. It does
+nothing until `HEARTBEAT_URL` is set, and its header explains the rest. By default it asks for `/`,
+which this app answers with 404, so set the checks too:
+
+```ini
+HEARTBEAT_CHECKS=/up /login /.well-known/oauth-protected-resource/mcp/stag proc:queue:work proc:schedule:work
+```
