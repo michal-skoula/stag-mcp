@@ -1,7 +1,10 @@
-# IS-STAG MCP
+# Stagsistent
 
-An MCP server exposing [IS-STAG](https://is-stag.zcu.cz) to AI clients, built on
-[Laravel MCP](https://laravel.com/docs/mcp).
+An MCP server and website connecting AI assistants to [IS-STAG](https://is-stag.zcu.cz),
+the study information system of the University of West Bohemia: timetable, exam
+terms and registration, grades, study plan, subjects, teachers, rooms and
+notifications. Built on [Laravel MCP](https://laravel.com/docs/mcp). Not an
+official university service.
 
 STAG authorization happens once in the browser and the resulting ticket is stored
 against your account, so clients never handle it. Clients authenticate to this app
@@ -97,6 +100,34 @@ caller with a plain `#[CurrentUser]` and never name a guard.
 
 STAG never reports when a ticket expires, so `users.stag_token_valid_until` is our
 own estimate from the login flow, and a tool checks it before spending a request.
+
+## The website
+
+Czech at `/`, English under `/en`: what it does, guides (`/navody`), how to
+self-host, privacy, terms and support. `/dashboard` links STAG, shows the
+address to paste into an assistant and manages preferences and connections.
+Settings for it are in `config/site.php`.
+
+### The "try it" chat
+
+Visitors chat with a made-up demo student; signed-in users can switch to their
+own data. It only gets the read-only tools and stores no conversations. It is off
+until a key and a model are set:
+
+```ini
+CHAT_PROVIDER=anthropic          # or openai, for any OpenAI-compatible API
+CHAT_API_KEY=...
+CHAT_MODEL=claude-haiku-5-5
+# CHAT_BASE_URL=https://openrouter.ai/api/v1
+```
+
+Limits per visitor and a global daily cap are in `config/chat.php`.
+
+### Demo account
+
+`php artisan demo:account review@example.com` creates a sign-in that answers from
+made-up data, for app directory reviewers or for showing the tools without a STAG
+account.
 
 ## Writing a tool
 

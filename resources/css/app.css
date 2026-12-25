@@ -3,7 +3,326 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * The world is a student's night before the exam: a deep ink room, warm
+ * paper, one yellow highlighter, and the pastel blocks of a timetable.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Young Serif', ui-serif, Georgia, serif;
+
+    /* Fixed colours, the same in both themes. */
+    --color-ink: #171a37;
+    --color-ink-raised: #232750;
+    --color-cream: #f5f2e6;
+    --color-cream-soft: #c9cbe2;
+    --color-marker: #ffe04a;
+    --color-marker-deep: #f5cf00;
+    --color-mint: #bdead1;
+    --color-blush: #ffc8d3;
+    --color-sky: #c5d8ff;
+    --color-on-block: #171a37;
+
+    /* Surfaces and text that follow the colour scheme. */
+    --color-paper: light-dark(#f8f5eb, #1a1c2c);
+    --color-paper-deep: light-dark(#efeadb, #212336);
+    --color-card: light-dark(#fffdf7, #262940);
+    --color-text: light-dark(#1c1f3d, #eeedf6);
+    --color-muted: light-dark(#484b69, #bcbed8);
+    --color-line: light-dark(rgb(28 31 61 / 0.14), rgb(238 237 246 / 0.14));
+    --color-field: light-dark(#b9b4a2, #56597a);
+    --color-pen: light-dark(#2c3fae, #aebcff);
+    --color-danger: light-dark(#a3152f, #ffb3bf);
+    --color-success: light-dark(#0f6b3c, #9fe3bd);
+
+    --radius-card: 1.25rem;
+}
+
+@layer base {
+    :root {
+        color-scheme: light dark;
+        accent-color: var(--color-pen);
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
+    body {
+        @apply bg-paper font-sans text-text antialiased;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        font-weight: 400;
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-pen);
+        outline-offset: 3px;
+    }
+
+    /* A dark band: everything inside resolves to its dark values. */
+    .on-ink {
+        color-scheme: dark;
+        background-color: var(--color-ink);
+        color: var(--color-cream);
+    }
+
+    .on-ink :focus-visible,
+    .on-ink:focus-visible {
+        outline-color: var(--color-marker);
+    }
+
+    /* The chat card is paper again, even when it sits on a dark band. */
+    .on-ink .chat :focus-visible {
+        outline-color: var(--color-pen);
+    }
+
+    /* The highlighter stroke under a few words. */
+    .highlight {
+        background: linear-gradient(100deg, transparent 0.5%, var(--color-marker) 2% 98%, transparent 99.5%) no-repeat 0 82% / 100% 46%;
+        padding-inline: 0.08em;
+        margin-inline: -0.08em;
+    }
+
+    /* On the dark band the marker covers the whole word, like on paper. */
+    .on-ink .highlight {
+        background-position: 0 62%;
+        background-size: 100% 74%;
+        color: var(--color-ink);
+        border-radius: 0.12em;
+        padding-inline: 0.14em;
+        margin-inline: 0;
+    }
+}
+
+@layer components {
+    .wrap {
+        @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    }
+
+    .btn {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center font-semibold leading-tight transition-colors duration-200;
+    }
+
+    .btn-primary {
+        @apply bg-marker text-ink hover:bg-marker-deep;
+    }
+
+    .btn-ink {
+        @apply bg-ink text-cream hover:bg-ink-raised;
+        border: 1px solid light-dark(transparent, rgb(238 237 246 / 0.3));
+    }
+
+    .btn-quiet {
+        @apply border border-line bg-transparent hover:bg-paper-deep;
+        color: inherit;
+    }
+
+    .on-ink .btn-quiet {
+        @apply hover:bg-ink-raised;
+        border-color: rgb(245 242 230 / 0.35);
+    }
+
+    .field {
+        @apply block w-full rounded-xl border border-field bg-card px-4 py-2.5 text-text placeholder:text-muted;
+    }
+
+    .label {
+        @apply mb-1.5 block font-semibold;
+    }
+
+    .card {
+        @apply rounded-card border border-line bg-card p-6 sm:p-7;
+    }
+
+    .link {
+        @apply text-pen underline decoration-1 underline-offset-4 hover:decoration-2;
+    }
+
+    /* Long reading: guides and legal pages. */
+    .prose {
+        @apply max-w-[68ch] text-[1.0625rem] leading-[1.75];
+
+        h2 {
+            @apply mt-14 mb-4 text-3xl;
+        }
+
+        h3 {
+            @apply mt-9 mb-2 text-xl;
+        }
+
+        p,
+        ul:not([class]),
+        ol:not([class]),
+        pre,
+        table {
+            @apply mb-5;
+        }
+
+        /* Only the lists written as prose: components bring their own. */
+        ul:not([class]) {
+            @apply list-disc pl-5;
+        }
+
+        ol:not([class]) {
+            @apply list-decimal pl-5;
+        }
+
+        ul:not([class]) > li,
+        ol:not([class]) > li {
+            @apply mb-1.5;
+        }
+
+        a {
+            @apply text-pen underline underline-offset-4;
+        }
+
+        strong {
+            @apply font-semibold;
+        }
+
+        code {
+            @apply rounded-md bg-paper-deep px-1.5 py-0.5 text-[0.9em];
+        }
+
+        pre {
+            @apply overflow-x-auto rounded-xl bg-ink p-4 text-[0.9rem] leading-relaxed text-cream;
+            color-scheme: dark;
+        }
+
+        pre code {
+            @apply bg-transparent p-0;
+        }
+
+        table {
+            @apply w-full border-collapse text-[0.95rem];
+        }
+
+        th,
+        td {
+            @apply border-b border-line py-2 pr-4 text-left align-top;
+        }
+
+        /* On a phone each row reads as its own little block. */
+        @media (max-width: 40rem) {
+            thead {
+                @apply sr-only;
+            }
+
+            tr {
+                @apply block border-b border-line py-3;
+            }
+
+            td {
+                @apply block border-0 py-0.5 pr-0;
+            }
+
+            td:first-child {
+                @apply font-semibold;
+            }
+        }
+    }
+
+    /* FAQ and guide disclosures. */
+    .disclosure {
+        @apply border-b border-line;
+
+        summary {
+            @apply flex cursor-pointer list-none items-center gap-3 py-4 text-lg font-semibold;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &::before {
+                content: '';
+                @apply size-2.5 shrink-0 border-r-2 border-b-2 border-current;
+                rotate: -45deg;
+                transition: rotate 0.2s ease-out;
+            }
+        }
+
+        &[open] summary::before {
+            rotate: 45deg;
+        }
+
+        > div {
+            @apply pb-5 pl-6 text-muted;
+        }
+    }
+
+    /* The chat answer's little bit of Markdown. */
+    .answer {
+        p + p,
+        p + ul,
+        p + ol,
+        ul + p,
+        ol + p,
+        p + .answer-table,
+        .answer-table + p {
+            @apply mt-2;
+        }
+
+        ul {
+            @apply list-disc pl-5;
+        }
+
+        ol {
+            @apply list-decimal pl-5;
+        }
+
+        code {
+            @apply rounded bg-paper-deep px-1 text-[0.92em];
+        }
+
+        h4 {
+            @apply mt-2 font-semibold;
+        }
+
+        table {
+            @apply w-full border-collapse text-[0.9rem];
+        }
+
+        th,
+        td {
+            @apply border-b border-line py-1.5 pr-3 text-left align-top;
+        }
+
+        a {
+            @apply text-pen underline underline-offset-2;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    .chat-enter {
+        animation: chat-enter 0.25s ease-out;
+    }
+
+    @keyframes chat-enter {
+        from {
+            opacity: 0;
+            translate: 0 0.4rem;
+        }
+    }
 }

@@ -138,6 +138,9 @@ final readonly class ReferenceDataCache
      */
     private function dataset(string $key): string
     {
+        /* The demo account's cache namespace is not a dataset of its own. */
+        $key = preg_replace('/^demo:/', '', $key);
+
         return str_starts_with($key, 'stag_teachers_')
             ? 'teachers'
             : explode(':', preg_replace('/^stag_ref:/', '', $key))[0];

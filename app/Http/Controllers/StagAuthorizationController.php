@@ -24,14 +24,21 @@ class StagAuthorizationController extends Controller
      * STAG does not report when a ticket expires, so the lifetime is inferred from
      * the "long" flag the authorization component appends to this callback URL.
      */
-    public function authorize(#[CurrentUser] User $user, Request $request): View
+    public function authorize(#[CurrentUser] User $user, Request $request): View|Response
     {
         $validated = $request->validate([
             'stagUserTicket' => ['string', 'required'],
             'long' => ['boolean', 'nullable'],
+            'state' => ['string', 'nullable'],
         ]);
 
-        // todo: add "fail" route showing an auth failed view
+        /* Only the browser that asked for the sign-in may finish it, or a
+         * link could put someone else's ticket into this account. */
+        $expected = $request->session()->pull('stag_state');
+
+        if (! is_string($expected) || ! hash_equals($expected, (string) ($validated['state'] ?? ''))) {
+            return response()->view('auth.stag.failed', status: 403);
+        }
 
         $user->update([
             'stag_token' => $validated['stagUserTicket'],
@@ -40,9 +47,7 @@ class StagAuthorizationController extends Controller
 
         PrefillOnboardingFromStag::queueFor($user);
 
-        return view('auth.stag.success', [
-            'token' => $validated['stagUserTicket'],
-        ]);
+        return view('auth.stag.success');
     }
 
     /**

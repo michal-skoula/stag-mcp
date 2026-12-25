@@ -40,7 +40,7 @@ final readonly class StudyPlanRepository
      */
     public function plan(int $planId): ?StudyPlan
     {
-        $key = self::PLAN_CACHE_PREFIX.$planId;
+        $key = $this->stag->cacheNamespace().self::PLAN_CACHE_PREFIX.$planId;
         $cached = Cache::get($key);
 
         if (is_array($cached)) {
@@ -107,7 +107,7 @@ final readonly class StudyPlanRepository
      */
     public function certificates(): array
     {
-        return Cache::remember(self::CERTIFICATES_CACHE_KEY, self::CACHE_TTL_SECONDS, function () {
+        return Cache::remember($this->stag->cacheNamespace().self::CERTIFICATES_CACHE_KEY, self::CACHE_TTL_SECONDS, function () {
             $programmes = $this->stag->get('programy/getStudijniProgramy', ['pouzePlatne' => 'true'])['programInfo'] ?? [];
             $certificates = [];
 

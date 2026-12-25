@@ -9,9 +9,9 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                /* latin-ext carries the Czech letters. */
+                bunny('Young Serif', { weights: [400], subsets: ['latin', 'latin-ext'] }),
+                bunny('Albert Sans', { weights: [400, 500, 600, 700], subsets: ['latin', 'latin-ext'] }),
             ],
         }),
         tailwindcss(),

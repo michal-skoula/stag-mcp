@@ -31,6 +31,7 @@ trait DescribesExamTerms
             'type_label' => $nullableString()->description('STAG\'s own Czech label, e.g. "Zkouška".'),
             'status' => $nullableString()->description('"valid" or "cancelled".'),
             'date' => $nullableString()->description('ISO date.'),
+            'weekday' => $nullableString()->description('English day name of date.'),
             'time' => $schema->object([
                 'from' => $nullableString()->description('Start, HH:MM, Prague time.'),
                 'to' => $nullableString()->description('End, HH:MM, Prague time.'),
