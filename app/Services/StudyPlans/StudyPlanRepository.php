@@ -4,6 +4,7 @@ namespace App\Services\StudyPlans;
 
 use App\Contracts\StagClient;
 use App\Exceptions\StagException;
+use App\Services\Observability\StagErrorReporter;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -26,7 +27,7 @@ use Illuminate\Support\Facades\Cache;
 final readonly class StudyPlanRepository
 {
     /** Versioned: a cached plan is the shape {@see StudyPlan::toArray()} had when it was stored. */
-    public const string PLAN_CACHE_PREFIX = 'stag_study_plan_v2_';
+    public const string PLAN_CACHE_PREFIX = 'stag_study_plan_v3_';
 
     public const string CERTIFICATES_CACHE_KEY = 'stag_certificates';
 
@@ -143,7 +144,9 @@ final readonly class StudyPlanRepository
     {
         try {
             $info = $this->stag->get('programy/getPlanInfo', ['stplIdno' => $planId]);
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'study plan info');
+
             return [];
         }
 

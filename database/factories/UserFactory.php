@@ -34,6 +34,14 @@ class UserFactory extends Factory
     }
 
     /**
+     * The demo account, answering from made-up STAG data.
+     */
+    public function demo(): static
+    {
+        return $this->state(fn (array $attributes): array => ['is_demo' => true]);
+    }
+
+    /**
      * A user who has authorized IS-STAG and holds a live ticket.
      */
     public function withStagToken(string $token = 'stag-ticket'): static

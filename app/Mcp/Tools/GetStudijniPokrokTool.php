@@ -18,12 +18,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-studijni-pokrok')]
-#[Title('Get Studijni Pokrok')]
+#[Title('Get study progress')]
 #[Description('What the caller still needs to finish their study plan: for every block of the plan, the credits and subjects earned, in progress and booked for next year, whether the block\'s rule is met, and which subjects are still missing or available to pick. Pass certificate_id (from list-certifikaty) to measure the caller\'s passed subjects against a certificate programme instead, e.g. "how close am I to the Podnikání v IT certificate". No grades or GPA here: use get-grades for those.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetStudijniPokrokTool extends Tool
 {
     use DescribesStudyPlans;

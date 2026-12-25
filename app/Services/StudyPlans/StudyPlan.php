@@ -30,6 +30,7 @@ namespace App\Services\StudyPlans;
  *     slot_id: int,
  *     code: string,
  *     name: ?string,
+ *     name_en: ?string,
  *     credits: int,
  *     exam_type: ?string,
  *     hours: ?string,
@@ -45,8 +46,10 @@ namespace App\Services\StudyPlans;
  * @phpstan-type Block array{
  *     id: int,
  *     segment: ?string,
+ *     segment_en: ?string,
  *     track: ?string,
  *     name: ?string,
+ *     name_en: ?string,
  *     statut: string,
  *     min_credits: ?int,
  *     max_credits: ?int,
@@ -88,6 +91,7 @@ final readonly class StudyPlan
         foreach ($groups as $groupIndex => $group) {
             foreach ($group['segmenty'] ?? [] as $segment) {
                 $segmentName = self::text($segment['nazev'] ?? null) ?? self::nullIfBlank($segment['popis'] ?? null);
+                $segmentNameEn = self::english($segment['nazev'] ?? null);
                 $track = in_array(self::segmentKey($segment), $tracks['shared'], true) ? null : ($tracks['names'][$groupIndex] ?? null);
                 $choice = self::choice($segment, $groupIndex);
 
@@ -95,7 +99,7 @@ final readonly class StudyPlan
                     $id = (int) ($block['blokIdno'] ?? 0);
                     $key = $id > 0 ? "id:{$id}" : 'index:'.count($blocks);
 
-                    $blocks[$key] ??= self::toBlock($block, $segmentName, $track, $choice);
+                    $blocks[$key] ??= ['segment_en' => $segmentNameEn] + self::toBlock($block, $segmentName, $track, $choice);
                 }
             }
         }
@@ -127,6 +131,32 @@ final readonly class StudyPlan
     public function toArray(): array
     {
         return $this->plan;
+    }
+
+    /**
+     * The same plan with block and subject names in English where STAG has a
+     * translation. STAG repeats the Czech name on untranslated plans.
+     */
+    public function translated(?string $language): self
+    {
+        if ($language !== 'en') {
+            return $this;
+        }
+
+        $plan = $this->plan;
+
+        foreach ($plan['blocks'] as &$block) {
+            $block['name'] = $block['name_en'] ?? $block['name'];
+            $block['segment'] = $block['segment_en'] ?? $block['segment'];
+
+            foreach ($block['slots'] as &$slot) {
+                $slot['name'] = $slot['name_en'] ?? $slot['name'];
+            }
+            unset($slot);
+        }
+        unset($block);
+
+        return new self($plan);
     }
 
     public function id(): int
@@ -241,6 +271,7 @@ final readonly class StudyPlan
             'segment' => $segmentName,
             'track' => $track,
             'name' => $name,
+            'name_en' => self::english($block['nazev'] ?? null),
             'statut' => $statut,
             'min_credits' => self::positiveInt($block['minKred'] ?? null),
             /* Seen once in 45 plans, on a C block: at most 15 of its credits count. */
@@ -274,6 +305,7 @@ final readonly class StudyPlan
             'slot_id' => (int) ($row['id'] ?? 0),
             'code' => self::code($row),
             'name' => self::text($subject['nazev'] ?? null),
+            'name_en' => self::english($subject['nazev'] ?? null),
             'credits' => (int) ($row['kredity'] ?? $subject['kredity'] ?? 0),
             'exam_type' => self::nullIfBlank($subject['typZk'] ?? null),
             'hours' => self::nullIfBlank($subject['rozsah'] ?? null),
@@ -307,13 +339,17 @@ final readonly class StudyPlan
     }
 
     /**
-     * Free text comes as `{valueCs, valueEn}`. Czech is used, matching the
-     * rest of the server; `valueEn` falls back to Czech on untranslated plans
-     * anyway.
+     * Free text comes as `{valueCs, valueEn}`. Czech is the default;
+     * {@see self::translated()} swaps the English one in.
      */
     private static function text(mixed $value): ?string
     {
         return is_array($value) ? self::nullIfBlank($value['valueCs'] ?? null) : null;
+    }
+
+    private static function english(mixed $value): ?string
+    {
+        return is_array($value) ? self::nullIfBlank($value['valueEn'] ?? null) : null;
     }
 
     private static function positiveInt(mixed $value): ?int

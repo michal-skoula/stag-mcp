@@ -6,6 +6,7 @@ use App\Contracts\StagClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\PaginatesResponses;
 use App\Mcp\Concerns\RequiresStagLogin;
+use App\Mcp\Concerns\UsesPreferredLanguage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
@@ -16,16 +17,19 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('search-subjects')]
 #[Title('Search subjects')]
 #[Description('Finds subjects (předměty) in the STAG catalogue by name, department or code, all as case-insensitive substrings, and returns each one\'s department, code, name, semesters taught and languages. Call it to identify a subject the user names loosely ("the architecture course at KIV") before asking for detail. Every filter is optional; with none it pages through the whole catalogue. year defaults to the current academic year. Pass a result\'s department and code to get-subject for credits, teachers and syllabus. Paged with count and offset.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class SearchSubjectsTool extends Tool
 {
     use PaginatesResponses;
     use RequiresStagLogin;
+    use UsesPreferredLanguage;
 
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fpredmety
 
@@ -50,7 +54,7 @@ class SearchSubjectsTool extends Tool
             'year' => $schema->anyOf([$schema->string(), $schema->integer()])
                 ->description('Academic year as its starting year: 2025 means 2025/2026. Defaults to the current academic year.'),
             'language' => $schema->string()
-                ->description('Language for the names STAG translates, "cs" or "en". Subjects without a translation keep their Czech name.'),
+                ->description('Language for the names STAG translates, "cs" or "en". Subjects without a translation keep their Czech name. Defaults to the saved language preference.'),
             ...$this->paginationInputSchema($schema, 'subjects'),
         ];
     }
@@ -108,7 +112,7 @@ class SearchSubjectsTool extends Tool
         $params = array_filter([
             'fakulta' => $validated['faculty'] ?? null,
             'rok' => isset($validated['year']) ? (string) $validated['year'] : null,
-            'lang' => $validated['language'] ?? null,
+            'lang' => $this->preferredLanguage($validated['language'] ?? null),
         ], fn ($value) => $value !== null);
 
         // getPredmetyByFakulta has no exact-match filters of its own beyond

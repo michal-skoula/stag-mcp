@@ -2,9 +2,10 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
+use App\Mcp\Concerns\UsesPreferredLanguage;
 use App\Models\User;
+use App\Services\Stag\StagClientFactory;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -16,14 +17,17 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-subject')]
 #[Title('Get subject')]
 #[Description('Full detail for one subject (předmět): credits, semesters, hours, how it is examined, who guarantees, lectures, runs exercises and examines it (with teacher_ids), the syllabus and requirements, and prerequisite or excluded subjects. Call it when the user asks about a specific subject: what it covers, how hard it is, who teaches it, what it needs. Needs department and code, e.g. from search-subjects or get-grades; year defaults to the current academic year.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetSubjectTool extends Tool
 {
+    use UsesPreferredLanguage;
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fpredmety
 
     /**
@@ -45,7 +49,7 @@ class GetSubjectTool extends Tool
             'year' => $schema->anyOf([$schema->string(), $schema->integer()])
                 ->description('Academic year as its starting year: 2025 means 2025/2026. Defaults to the current academic year.'),
             'language' => $schema->string()
-                ->description('Language for the free-text fields STAG translates, "cs" or "en". Untranslated fields stay Czech.'),
+                ->description('Language for the free-text fields STAG translates, "cs" or "en". Untranslated fields stay Czech. Defaults to the saved language preference.'),
         ];
     }
 
@@ -169,11 +173,11 @@ class GetSubjectTool extends Tool
             'katedra' => $validated['department'],
             'zkratka' => $validated['code'],
             'rok' => isset($validated['year']) ? (string) $validated['year'] : null,
-            'lang' => $validated['language'] ?? null,
+            'lang' => $this->preferredLanguage($validated['language'] ?? null),
         ], fn ($value) => $value !== null);
 
         try {
-            $row = (new StagHttpClient($user))->get('predmety/getPredmetInfo', $params);
+            $row = (app(StagClientFactory::class)->for($user))->get('predmety/getPredmetInfo', $params);
         } catch (StagException $e) {
             return Response::error($e->getMessage());
         }

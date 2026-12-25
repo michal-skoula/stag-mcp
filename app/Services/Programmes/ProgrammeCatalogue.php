@@ -4,6 +4,7 @@ namespace App\Services\Programmes;
 
 use App\Contracts\StagClient;
 use App\Exceptions\StagException;
+use App\Services\Observability\StagErrorReporter;
 use App\Services\Teachers\TeacherSearch;
 
 /**
@@ -217,7 +218,9 @@ final readonly class ProgrammeCatalogue
     {
         try {
             $items = $this->stag->get('programy/getOblastiVzdelavaniProgramu', ['stprIdno' => $programmeId])['item'] ?? [];
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'programme areas');
+
             return null;
         }
 
@@ -261,7 +264,9 @@ final readonly class ProgrammeCatalogue
     {
         try {
             $plans = $this->stag->get('programy/getPlanyOboru', ['oborIdno' => $oborIdno])['planInfo'] ?? [];
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'programme plans');
+
             return null;
         }
 

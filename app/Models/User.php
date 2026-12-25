@@ -52,6 +52,11 @@ class User extends Authenticatable // implements MustVerifyEmail
      */
     public function hasValidStagToken(): bool
     {
+        /* The demo account answers from fixtures, so there is no ticket to lapse. */
+        if ($this->is_demo) {
+            return true;
+        }
+
         if (blank($this->stag_token)) {
             return false;
         }
@@ -69,6 +74,7 @@ class User extends Authenticatable // implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_demo' => 'boolean',
             'stag_token' => 'encrypted',
             'stag_token_valid_until' => 'datetime',
         ];

@@ -27,8 +27,22 @@ use SimpleXMLElement;
  */
 final readonly class StagHttpClient implements StagClient
 {
-    /** @var string Base URL for all STAG endpoints. */
-    private const string BASE_URL = 'https://stag-ws.zcu.cz/ws/services/rest2';
+    /**
+     * The REST2 root every call goes to, without a trailing slash.
+     */
+    public static function baseUrl(): string
+    {
+        return rtrim((string) config('services.stag.base_url'), '/');
+    }
+
+    /**
+     * The browser login page that hands a ticket back to us, derived from the
+     * REST root: `.../ws/services/rest2` logs in at `.../ws/login`.
+     */
+    public static function loginUrl(): string
+    {
+        return preg_replace('#/services/rest2$#', '/login', self::baseUrl());
+    }
 
     /**
      * @param  User  $user  MCP Client user
@@ -45,6 +59,25 @@ final readonly class StagHttpClient implements StagClient
     public function get(string $path, array $query = []): array
     {
         return $this->send('GET', $path, fn (PendingRequest $r) => $r->get($path, $this->withDefaults($query)));
+    }
+
+    /**
+     * For the services answering `text/plain` rather than JSON, such as the
+     * `terminy` writes, which reply with the literal `OK` or a free-text
+     * reason. `get()` would decode either into an empty array.
+     *
+     * @param  array<string, mixed>  $query  Request's query string (&key=val)
+     *
+     * @throws StagException
+     */
+    public function getText(string $path, array $query = []): string
+    {
+        return $this->sendRaw(
+            'GET',
+            $path,
+            fn (PendingRequest $r) => $r->get($path, $this->withDefaults($query)),
+            accept: 'text/plain',
+        )->body();
     }
 
     /**
@@ -200,7 +233,7 @@ final readonly class StagHttpClient implements StagClient
     private function request(string $accept): PendingRequest
     {
         // Normalizing to always include a trailing slash
-        $baseUrl = rtrim(self::BASE_URL, '/').'/';
+        $baseUrl = self::baseUrl().'/';
 
         $r = Http::baseUrl($baseUrl)->accept($accept);
 

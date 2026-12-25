@@ -62,13 +62,15 @@ Document every non-obvious finding from this pass as a terse bullet in `stag-qui
 | `handle(Request $request, #[CurrentUser('sanctum')] ?User $user = null)`, manual `if ($user === null) return Response::error('No authenticated user. The MCP client must send a bearer token.')`, call `new StagClient($user)` directly, catch `StagException` yourself. | `use RequiresStagLogin;`, implement `protected function handleForStagUser(Request $request, StagClient $stag): ResponseFactory|Response` instead of `handle()`. The trait handles the no-user/no-token/expired-token errors and the `StagException` catch for you. |
 | See `ListBuildingsTool`, `GetSubjectTool` | See `ListRoomsTool`, `SearchSubjectsTool` |
 
-Either way, all STAG HTTP calls go through `App\Clients\StagClient`, either `(new StagClient($user))->get('namespace/method', $params)` or `$stag->get(...)` inside `handleAsStagUser`. Never call `Http::` directly from a tool.
+Either way, all STAG HTTP calls go through `App\Contracts\StagClient`, either `app(StagClientFactory::class)->for($user)->get('namespace/method', $params)` or `$stag->get(...)` inside `handleForStagUser`. Never construct a client or call `Http::` directly from a tool: the factory is what gives the demo account made-up data. A new endpoint also needs an answer in `DemoStagClient`.
+
+Text STAG can translate takes `'lang' => $this->preferredLanguage()` (`UsesPreferredLanguage`), only where no code matches against the returned labels.
 
 **Search-then-pinpoint**, when the namespace has both: one tool that searches/lists with pagination (`use PaginatesResponses;`: spread `paginationInputSchema($schema, 'rooms')`, `paginationOutputSchema($schema, 'rooms')` and `paginationRules()` into the schema, output schema and validate rules, then return `$this->paginate($rows, $validated, 'rooms', $this->toRoom(...))`; defaults to 100, capped at 500, override `paginationDefault()`/`paginationMax()` to change them), and a separate tool that fetches full detail for one identified record. Mention the pairing in each tool's `#[Description]` (e.g. "Use get-subject afterward for full detail").
 
 ## 3. Write it
 
-- Attributes: `#[Name('verb-noun')]`, `#[Title('Sentence case')]`, `#[Description('...')]`, `#[IsReadOnly]` for anything non-mutating. Follow the naming conventions below.
+- Attributes: `#[Name('verb-noun')]`, `#[Title('Sentence case')]`, `#[Description('...')]`, `#[IsOpenWorld(false)]`, and `#[IsReadOnly]` for anything non-mutating. A write gets `#[IsReadOnly(false)]` plus `#[IsDestructive]` (or `#[IsDestructive(false)]` when it only adds). `ToolMetadataTest` enforces this, and the directory listings depend on it. Follow the naming conventions below.
 - A `// Docs: https://stag-ws.zcu.cz/ws/web?...&addr=%2Fservices%2Frest2%2F<namespace>` comment at the top of the class, matching every existing tool.
 - Reshape STAG's Czech keys into curated, snake_case, English output; don't pass the raw payload through. Drop dead columns you found in step 1. Group related fields into nested objects when there are many (see `GetSubjectTool`'s `teaching`/`hours`/`exam`/`people`/etc. groups) rather than a flat 60-field bag.
 - Convert STAG booleans explicitly: a small private `fromStagBool(?string $value): ?bool` matching `'A', 'ANO' => true, 'N', 'NE' => false, default => null` (duplicate this per-tool for now; not worth a shared trait until a third tool needs it).
@@ -94,6 +96,9 @@ Pest, under `tests/Feature/Mcp/Tools/<Tool>Test.php`, using `StagMcpServer::acti
 - `const STAG_..._URL = 'stag-ws.zcu.cz/ws/services/rest2/namespace/method*';` and `Http::fake([STAG_..._URL => Http::response([...])])`.
 - Cover: one bad input per tool asserting the exact validation message with `assertHasErrors(['...'])`; the anonymous/no-token behavior your auth pattern implies; `Http::assertSent(...)` for the exact params forwarded to STAG; `assertSee`/`assertDontSee` for the narrowed field mapping (including that dropped fields are actually gone); pagination defaults, custom count, offset paging; an over-max `count` rejected with `Http::assertNothingSent()` (validated before any HTTP call); an empty result handled without erroring; no-authenticated-user error.
 - `assertSee` matches raw JSON text, and MCP responses encode with `JSON_UNESCAPED_SLASHES`: assert `"a/b"`, not `"a\/b"`.
+- Read the caller with `#[CurrentUser]`, `$request->user()` or `auth()->id()`. Never name a guard: OAuth clients come in on `api`, personal tokens on `sanctum`, and `$request->user("sanctum")` is null for the former.
+- A test that calls tools as two different users must pass the guard: `StagMcpServer::actingAs($user, "sanctum")`. Without it the sanctum guard caches the first user it resolves, so the second `actingAs` is silently ignored and a cross-user check passes for the wrong reason.
+- For a tool that writes to STAG, add `Http::preventStrayRequests()` and an `afterEach` that fails on any request to a write path, so a test can never reach production by accident. See `tests/Fixtures/ExamTerms.php` for a fake that answers reads and records writes.
 - If a command test needs to check more than one substring against the *same* printed line, don't chain multiple `expectsOutputToContain()` calls. Each one latches onto a single console write, and when several checks match the same line, only the first ever gets credited. Either combine into one contiguous substring, or split into separate tests.
 
 Run `vendor/bin/pint --dirty --format agent`, then the narrow test file, then `php artisan test --compact` for the full suite.

@@ -2,10 +2,10 @@
 
 namespace App\Mcp\Concerns;
 
-use App\Clients\StagHttpClient;
 use App\Contracts\StagClient;
 use App\Exceptions\StagException;
 use App\Models\User;
+use App\Services\Stag\StagClientFactory;
 use Illuminate\Container\Attributes\CurrentUser;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -41,7 +41,7 @@ trait RequiresStagLogin
         }
 
         try {
-            return $this->handleForStagUser($request, new StagHttpClient($user));
+            return $this->handleForStagUser($request, app(StagClientFactory::class)->for($user));
         } catch (StagException $e) {
             return Response::error($e->getMessage());
         }

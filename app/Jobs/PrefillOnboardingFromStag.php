@@ -2,11 +2,11 @@
 
 namespace App\Jobs;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Models\User;
 use App\Services\Onboarding\StagSuggestions;
 use App\Services\Onboarding\SuggestionStatus;
+use App\Services\Stag\StagClientFactory;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -93,7 +93,7 @@ class PrefillOnboardingFromStag implements ShouldBeUnique, ShouldQueue
         }
 
         try {
-            $suggestions = (new StagSuggestions(new StagHttpClient($user)))->build();
+            $suggestions = (new StagSuggestions(app(StagClientFactory::class)->for($user)))->build();
         } catch (StagException $e) {
             if ($e->getPrevious() !== null) {
                 throw $e;

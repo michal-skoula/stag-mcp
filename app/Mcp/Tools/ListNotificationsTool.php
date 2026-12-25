@@ -5,6 +5,7 @@ namespace App\Mcp\Tools;
 use App\Contracts\StagClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\RequiresStagLogin;
+use App\Mcp\Concerns\UsesPreferredLanguage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Support\Carbon;
@@ -15,15 +16,18 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-notifications')]
 #[Title('List notifications')]
 #[Description('The caller\'s STAG notifications (oznámení): subject line, message, when it was sent and read, and any attached link. Call it for "anything new from the school" or before marking notifications read. Takes no arguments for the unread ones; set include_read for the read ones too, or since to cut off older ones. Newest first.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListNotificationsTool extends Tool
 {
     use RequiresStagLogin;
+    use UsesPreferredLanguage;
 
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Foznameni
 
@@ -87,6 +91,10 @@ class ListNotificationsTool extends Tool
             $params['fromTimestamp'] = Carbon::createFromFormat('Y-m-d', $validated['since'])
                 ->startOfDay()
                 ->getTimestampMs();
+        }
+
+        if ($language = $this->preferredLanguage()) {
+            $params['lang'] = $language;
         }
 
         $notifications = $stag->get('oznameni/list', $params);

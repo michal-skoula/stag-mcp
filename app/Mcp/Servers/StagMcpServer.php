@@ -3,8 +3,13 @@
 namespace App\Mcp\Servers;
 
 use App\Mcp\Methods\InstrumentedCallTool;
+use App\Mcp\Prompts\ReadCoursewarePrompt;
+use App\Mcp\Skills\ReadingCoursewareSkill;
+use App\Mcp\Tools\ConfirmExamRegistrationTool;
 use App\Mcp\Tools\GetAcademicCalendarTool;
+use App\Mcp\Tools\GetClassGradesTool;
 use App\Mcp\Tools\GetGradesTool;
+use App\Mcp\Tools\GetPreferencesTool;
 use App\Mcp\Tools\GetProfileTool;
 use App\Mcp\Tools\GetProgramInfoTool;
 use App\Mcp\Tools\GetStudijniPlanTool;
@@ -19,16 +24,20 @@ use App\Mcp\Tools\ListExamDatesTool;
 use App\Mcp\Tools\ListNotificationsTool;
 use App\Mcp\Tools\ListRoomsTool;
 use App\Mcp\Tools\MarkNotificationsReadTool;
+use App\Mcp\Tools\PrepareExamRegistrationTool;
 use App\Mcp\Tools\ReportIssueTool;
 use App\Mcp\Tools\SearchProgramyTool;
 use App\Mcp\Tools\SearchSubjectsTool;
 use App\Mcp\Tools\SearchTeachersTool;
+use App\Mcp\Tools\UpdatePreferencesTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Version;
 
-#[Name('IS-STAG Server')]
-#[Instructions('Provides tools and resources for interacting with IS-STAG.')]
+#[Name('Stagsistent')]
+#[Version('1.0.0')]
+#[Instructions('Stagsistent reads IS/STAG, the study information system of the University of West Bohemia (ZČU), for the signed-in user: timetable, exam terms, grades, study plan, subjects, teachers, rooms and notifications. It is not an official university service. Subjects are written as department/code, e.g. KIV/PPA1. Times are Prague time. Personal tools already know who the user is, so never ask for a student number. Results often carry Czech text from STAG: answer in the language the user writes in.')]
 class StagMcpServer extends Server
 {
     /**
@@ -48,6 +57,7 @@ class StagMcpServer extends Server
         GetAcademicCalendarTool::class,
         GetTimetableTool::class,
         GetGradesTool::class,
+        GetClassGradesTool::class,
         GetStudyAdvisorTool::class,
         SearchTeachersTool::class,
         GetTeacherTool::class,
@@ -55,8 +65,12 @@ class StagMcpServer extends Server
         GetStudijniPokrokTool::class,
         ListCertifikatyTool::class,
         ListExamDatesTool::class,
+        PrepareExamRegistrationTool::class,
+        ConfirmExamRegistrationTool::class,
         SearchProgramyTool::class,
         GetProgramInfoTool::class,
+        GetPreferencesTool::class,
+        UpdatePreferencesTool::class,
         ReportIssueTool::class,
     ];
 
@@ -71,11 +85,11 @@ class StagMcpServer extends Server
         $this->addMethod('tools/call', InstrumentedCallTool::class);
     }
 
-    protected array $resources = [
-        //
+    protected array $prompts = [
+        ReadCoursewarePrompt::class,
     ];
 
-    protected array $prompts = [
-        //
+    protected array $skills = [
+        ReadingCoursewareSkill::class,
     ];
 }

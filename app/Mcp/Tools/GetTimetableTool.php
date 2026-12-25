@@ -8,6 +8,7 @@ use App\Mcp\Concerns\PaginatesResponses;
 use App\Mcp\Concerns\ReportsDataFreshness;
 use App\Mcp\Concerns\RequiresStagLogin;
 use App\Mcp\Concerns\ResolvesStagIdentity;
+use App\Mcp\Concerns\UsesPreferredLanguage;
 use App\Mcp\Enums\CalendarPeriod;
 use App\Mcp\Enums\Weekday;
 use App\Mcp\Enums\WeekType;
@@ -23,18 +24,21 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-timetable')]
 #[Title('Get timetable')]
 #[Description("The caller's timetable (rozvrh) over a date range: every class, seminar, exam and zápočet with subject, time, room and teachers, and per day the odd/even week, the period and whether it is a teaching day. Call it for \"what do I have tomorrow\", \"where is my next lecture\" or \"am I free on Friday\". Takes no arguments for the next two weeks; date_from and date_to set another range, up to 400 days. STAG leaves out occurrences that do not happen (holidays, rector's days, cancellations) instead of marking them, so a day with no events means nothing is on, not that the lookup failed. The odd/even week and period annotations come from a cached academic calendar; if using_outdated_data is true, STAG could not be reached for a fresh copy of it (the timetable itself is always live), so say those annotations may be out of date.")]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetTimetableTool extends Tool
 {
     use PaginatesResponses;
     use ReportsDataFreshness;
     use RequiresStagLogin;
     use ResolvesStagIdentity;
+    use UsesPreferredLanguage;
 
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Frozvrhy
     // Docs: https://stag-ws.zcu.cz/ws/web?pp_locale=en&selectedTyp=REST&pp_reqType=render&pp_page=serviceList&addr=%2Fservices%2Frest2%2Fkalendar
@@ -165,12 +169,13 @@ class GetTimetableTool extends Tool
             return Response::error('Could not find a student_id for this account. Pass student_id explicitly; get-profile lists the account\'s roles.');
         }
 
-        $rozvrh = $stag->get('rozvrhy/getRozvrhByStudent', [
+        $rozvrh = $stag->get('rozvrhy/getRozvrhByStudent', array_filter([
             'osCislo' => $osCislo,
             'datumOd' => $dateFrom->format('j.n.Y'),
             'datumDo' => $dateTo->format('j.n.Y'),
             'vsechnyAkce' => 'true',
-        ]);
+            'lang' => $this->preferredLanguage(),
+        ], fn (?string $value) => $value !== null));
 
         $eventsByDate = [];
         foreach ($rozvrh['rozvrhovaAkce'] ?? [] as $row) {

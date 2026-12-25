@@ -1,7 +1,9 @@
 <?php
 
 use App\Exceptions\StagException;
+use App\Models\CacheLookup;
 use App\Services\Stag\ReferenceDataCache;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 const REFERENCE_TTL = 100;
@@ -101,3 +103,18 @@ it('treats a value in another shape as no entry', function (mixed $value) {
     'string timestamp' => [['retrieved_at' => 'yesterday', 'data' => []]],
     'scalar' => ['x'],
 ]);
+
+it('records hits, misses and stale reads for telemetry', function () {
+    $cache = new ReferenceDataCache;
+    $fail = fn () => throw StagException::emptyResponse('building list');
+
+    $cache->remember('stag_ref:buildings', 60, fn () => [['zkrBudovy' => 'UC']]);
+    $cache->remember('stag_ref:buildings', 60, fn () => [['zkrBudovy' => 'UC']]);
+    Carbon::setTestNow(now()->addMinutes(2));
+    $cache->remember('stag_ref:buildings', 60, $fail);
+
+    expect(CacheLookup::pluck('outcome')->all())->toBe(['miss', 'hit', 'stale'])
+        ->and(CacheLookup::distinct()->pluck('dataset')->all())->toBe(['buildings']);
+
+    Carbon::setTestNow();
+});

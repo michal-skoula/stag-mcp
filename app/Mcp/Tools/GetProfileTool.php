@@ -15,12 +15,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-profile')]
 #[Title('Get profile')]
 #[Description('Who the caller is in STAG: name, email and every role the account holds. A student role carries its student_id (osCislo), programme, year of study, form and state; a teaching role carries its teacher_id, department and contact details. Call it when the user asks about themselves ("what am I studying", "which year am I in"), or to find the student_id when an account has more than one study. Takes no arguments. For the study advisor, use get-study-advisor.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetProfileTool extends Tool
 {
     use RequiresStagLogin;

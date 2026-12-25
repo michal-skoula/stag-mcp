@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Clients\StagHttpClient;
 use App\Models\User;
+use App\Services\Stag\StagClientFactory;
 use App\Services\Teachers\TeacherDirectory;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -45,7 +45,7 @@ class RefreshTeacherDirectoryCommand extends Command
         }
 
         foreach ($users as $user) {
-            $directory = new TeacherDirectory(new StagHttpClient($user));
+            $directory = new TeacherDirectory(app(StagClientFactory::class)->for($user));
 
             if (! $this->option('force') && ! $directory->isRefreshDue()) {
                 $this->components->info('Snapshots are recent enough, nothing to do.');

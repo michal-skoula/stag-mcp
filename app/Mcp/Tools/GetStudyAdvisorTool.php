@@ -17,12 +17,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-study-advisor')]
 #[Title('Get study advisor')]
 #[Description("The caller's study advisor (studijní referentka) at the study office: name, email, phone, office and where their office hours are published. Call it when the user needs someone for enrolment, study plans, interruptions, transcripts or other paperwork. Takes no arguments. This is not a teacher or a thesis supervisor; for those, use search-teachers and get-teacher.")]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetStudyAdvisorTool extends Tool
 {
     use RequiresStagLogin;

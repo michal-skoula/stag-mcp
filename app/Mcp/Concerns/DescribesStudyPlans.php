@@ -20,6 +20,7 @@ use Illuminate\JsonSchema\Types\Type;
 trait DescribesStudyPlans
 {
     use ResolvesStagIdentity;
+    use UsesPreferredLanguage;
 
     /**
      * STAG's A/B/C block status in words. X appears as a flag on vsp rows but
@@ -70,7 +71,7 @@ trait DescribesStudyPlans
             }
         }
 
-        return $plans->plan($planId)
+        return $plans->plan($planId)?->translated($this->preferredLanguage())
             ?? "No study plan found with stpl_id {$planId}. Use certificate_id from list-certifikaty, or omit both for your own plan.";
     }
 
@@ -113,7 +114,7 @@ trait DescribesStudyPlans
 
         return [
             'code' => $schema->string()->description('Department and subject code, e.g. "KIV/PPA". Pass the two halves to get-subject for detail.'),
-            'name' => $nullableString()->description('Subject name in Czech.'),
+            'name' => $nullableString()->description('Subject name, in the caller\'s language where the plan is translated.'),
             'credits' => $schema->integer()->description('ECTS credits. 0 for final and state exams.'),
             'exam_type' => $nullableString()->description('How it is finished, e.g. "exam (zkouška)", "credit (zápočet)", "final exam (závěrečná zkouška)".'),
             'recommended_year' => $nullableInteger()->description('Year of study the plan recommends taking it in.'),

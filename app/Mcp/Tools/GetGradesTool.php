@@ -19,12 +19,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-grades')]
 #[Title('Get grades')]
 #[Description("The caller's grades (známky) and study progress: per subject the exam and zápočet result, attempt, date, examiner and credits, plus credits earned and the weighted average. Call it for \"how am I doing\", \"what is still open\" or \"what is my average\". Takes no arguments for the current semester; pass year and semester for another one, or all_years for the whole degree. A subject's status comes from STAG's completion code, not the grade, because a zápočet-only subject has no number and an unfinished one is sometimes recorded as a 4.")]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetGradesTool extends Tool
 {
     use RequiresStagLogin;

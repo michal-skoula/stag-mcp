@@ -18,12 +18,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Name('search-teachers The directory is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy and the list is from retrieved_at, so say it may be out of date.')]
-#[Title('Search teachers The directory is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy and the list is from retrieved_at, so say it may be out of date.')]
+#[Name('search-teachers')]
+#[Title('Search teachers')]
 #[Description('Finds teachers and other university staff (učitelé) by name, department or both, and returns each person\'s teacher_id, name with titles, department, email and whether STAG flags them active or an employee. Call it whenever the user names a person ("Herout", "my lab teacher Šperlová") or asks who works in a department. Needs name or department; name matching ignores case, accents and word order. Pass a teacher_id to get-teacher for office, phone and what they teach. Inactive people are returned on purpose: STAG flags student demonstrators and doctoral assistants inactive while they run labs. Best matches first, paged with count and offset. The directory is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy and the list is from retrieved_at, so say it may be out of date.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class SearchTeachersTool extends Tool
 {
     use PaginatesResponses;

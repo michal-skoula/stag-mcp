@@ -35,4 +35,23 @@ return [
         ],
     ],
 
+    'stag' => [
+        /*
+         * The REST2 root of the school's STAG. Point it at another school's to
+         * run the server there. Some tools assume ZČU, see the README.
+         */
+        'base_url' => env('STAG_BASE_URL', 'https://stag-ws.zcu.cz/ws/services/rest2'),
+
+        /* MCP requests one user may make a minute before getting a 429. */
+        'requests_per_minute' => (int) env('MCP_REQUESTS_PER_MINUTE', 120),
+
+        /*
+         * Exposes prepare-exam-registration and confirm-exam-registration,
+         * which register and unregister students for exam terms in production
+         * STAG. Verified against live STAG in December 2026; set to false to
+         * make the server read-only for exams.
+         */
+        'exam_registration' => (bool) env('STAG_EXAM_REGISTRATION', true),
+    ],
+
 ];

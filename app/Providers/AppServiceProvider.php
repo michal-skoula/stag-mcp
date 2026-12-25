@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Contracts\IssueReportDestination;
 use App\Services\Reports\IssueReportManager;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Passport;
 
@@ -30,6 +33,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureOAuth();
+        $this->configureRateLimits();
+    }
+
+    /**
+     * The MCP limit protects STAG more than us: one tool call can cost several
+     * STAG requests, so an agent stuck in a loop is cut off early.
+     */
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('mcp', fn (Request $request) => Limit::perMinute((int) config('services.stag.requests_per_minute'))
+            ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+
+        RateLimiter::for('oauth', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
     }
 
     /**

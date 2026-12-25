@@ -41,6 +41,11 @@ enum Location: string
     {
         $needle = self::fold($label);
 
+        /* STAG calls the main campus "Univerzitní", everyone else calls it Bory. */
+        if (in_array($needle, ['bory', 'borska pole', 'na borech', 'kampus bory'], true)) {
+            return self::Univerzitni;
+        }
+
         foreach (self::cases() as $case) {
             if (self::fold($case->label()) === $needle) {
                 return $case;

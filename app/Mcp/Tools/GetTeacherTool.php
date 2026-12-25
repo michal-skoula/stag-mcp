@@ -17,12 +17,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-teacher')]
 #[Title('Get teacher')]
 #[Description('Full detail for one teacher or staff member by teacher_id: name and titles, department, email and phones, office, web page, where to find consultation hours, and the study programmes they guarantee, and the subjects they teach this academic year (or another via year) with their role in each (guarantor, lecturer, instructor, seminar leader, examiner). Call it when the user wants to contact or find a specific person. Needs teacher_id, from search-teachers or from any tool that lists teachers. Student teachers (demonstrators, doctoral assistants) often have no office or phone on record, so email is the only contact STAG holds for them.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class GetTeacherTool extends Tool
 {
     use RequiresStagLogin;
@@ -96,9 +98,9 @@ class GetTeacherTool extends Tool
             ]))])->nullable()->description('Study programmes this person guarantees (garant) this academic year. Empty for most people. Null when STAG refused the lookup, so unknown rather than none.'),
             'subjects_year' => $schema->anyOf([$schema->integer()])->nullable()->description('Starting year of the academic year the subjects list covers, e.g. 2026 for 2026/2027. Null when STAG listed no subjects and no year was requested, so the current year is not known from the response.'),
             'subjects' => $schema->anyOf([$schema->array()->items($schema->object([
-                'katedra' => $nullableString()->description('Department abbreviation of the subject, e.g. "KIV". Pass it to get-subject with zkratka.'),
-                'zkratka' => $nullableString()->description('Subject abbreviation, e.g. "PC".'),
-                'nazev' => $nullableString()->description('Subject name, in Czech.'),
+                'department' => $nullableString()->description('Department abbreviation of the subject, e.g. "KIV". Pass it to get-subject with code.'),
+                'code' => $nullableString()->description('Subject code, e.g. "PC".'),
+                'name' => $nullableString()->description('Subject name, in Czech.'),
                 'roles' => $schema->array()->items($schema->object([
                     'role' => $schema->string()->enum(['guarantor', 'lecturer', 'instructor', 'seminar_leader', 'examiner'])->description('guarantor (garant), lecturer (přednášející), instructor (cvičící, runs the exercises), seminar_leader (seminárník) or examiner (zkoušející).'),
                     'share' => $schema->anyOf([$schema->integer()])->nullable()->description('Percentage of that role\'s teaching this person carries, when several people share it. Null for examiner, which has none, or when STAG recorded none.'),
@@ -290,7 +292,9 @@ class GetTeacherTool extends Tool
 
         try {
             $rows = $stag->get('predmety/getPredmetyByUcitel', $query)['predmetUcitele'] ?? [];
-        } catch (StagException) {
+        } catch (StagException $e) {
+            app(StagErrorReporter::class)->degraded($e, 'get-teacher subjects');
+
             return ['subjects_year' => $year, 'subjects' => null];
         }
 
@@ -299,9 +303,9 @@ class GetTeacherTool extends Tool
         return [
             'subjects_year' => $year ?? (isset($rows[0]['rok']) ? (int) $rows[0]['rok'] : null),
             'subjects' => array_map(fn (array $row) => [
-                'katedra' => $this->nullIfBlank($row['katedra'] ?? null),
-                'zkratka' => $this->nullIfBlank($row['zkratka'] ?? null),
-                'nazev' => $this->nullIfBlank($row['nazev'] ?? null),
+                'department' => $this->nullIfBlank($row['katedra'] ?? null),
+                'code' => $this->nullIfBlank($row['zkratka'] ?? null),
+                'name' => $this->nullIfBlank($row['nazev'] ?? null),
                 'roles' => $this->subjectRoles($row),
             ], $rows),
         ];

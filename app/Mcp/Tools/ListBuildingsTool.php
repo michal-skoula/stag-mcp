@@ -2,13 +2,13 @@
 
 namespace App\Mcp\Tools;
 
-use App\Clients\StagHttpClient;
 use App\Exceptions\StagException;
 use App\Mcp\Concerns\ReportsDataFreshness;
 use App\Mcp\Enums\City;
 use App\Mcp\Enums\Location;
 use App\Models\User;
 use App\Services\Stag\ReferenceData;
+use App\Services\Stag\StagClientFactory;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -19,12 +19,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Name('list-buildings The list is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy, but buildings rarely change.')]
-#[Title('List buildings The list is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy, but buildings rarely change.')]
+#[Name('list-buildings')]
+#[Title('List buildings')]
 #[Description('University buildings (budovy): abbreviation, campus, street address, coordinates and a directions link. Call it to turn a building code such as "UC" into an address, or to see what is on a campus. Every filter is optional, and city defaults to the user\'s saved city; unfiltered there are 80+ buildings, so narrow by city, campus or address where you can. The list is cached; if using_outdated_data is true, STAG could not be reached for a fresh copy, but buildings rarely change.')]
 #[IsReadOnly]
+#[IsOpenWorld(false)]
 class ListBuildingsTool extends Tool
 {
     use ReportsDataFreshness;
@@ -54,7 +56,7 @@ class ListBuildingsTool extends Tool
         return [
             'city' => $schema->string()->description($cityDescription),
             'campus' => $schema->string()
-                ->description('Filter by campus or part of town. Accepts a name ('.implode(', ', Location::labels()).') or its raw STAG code ('.implode(', ', Location::values()).'). Names match without regard to case or accents.'),
+                ->description('Filter by campus or part of town. Accepts a name ('.implode(', ', Location::labels()).'), "Bory" for the main campus (Univerzitní), or a raw STAG code ('.implode(', ', Location::values()).'). Names match without regard to case or accents.'),
             'address' => $schema->string()
                 ->description('Case-insensitive substring match against the street, house number, and city.'),
         ];
@@ -119,7 +121,7 @@ class ListBuildingsTool extends Tool
         }
 
         try {
-            $budovy = (new ReferenceData(new StagHttpClient($user)))->buildings();
+            $budovy = (new ReferenceData(app(StagClientFactory::class)->for($user)))->buildings();
         } catch (StagException $e) {
             return Response::error($e->getMessage());
         }
